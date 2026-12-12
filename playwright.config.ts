@@ -18,5 +18,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      // PW_CHANNEL=msedge runs on the installed Microsoft Edge instead of
+      // Playwright's downloaded Chromium (useful when the download is blocked).
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
+    },
+  ],
 });

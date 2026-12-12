@@ -24,6 +24,14 @@ npm run report         # open the HTML report
 
 Set `BASE_URL` to test a different address.
 
+If `npx playwright install chromium` can't download (for example on a corporate network),
+run on the installed Microsoft Edge instead:
+
+```bash
+PW_CHANNEL=msedge npm test                       # bash
+$env:PW_CHANNEL="msedge"; npm test               # PowerShell
+```
+
 ## Layout
 
 | What | Where |
