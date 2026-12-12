@@ -13,6 +13,11 @@ Generates Gherkin + Playwright/TypeScript automated test code
 in the separate test repo. Does NOT execute tests — the human runs
 them locally and reports results back.
 
+The "test repo" is the `test-automation` branch of the same GitHub
+repo (`GITHUB_TEST_BASE_BRANCH`), checked out at `../ClaudeProject-tests`.
+Write test files there, branch from `test-automation`, and open the
+test PR against `test-automation` — never against `main`.
+
 ## Trigger
 Deploy confirmed (from `release-deployer` Stage 7).
 

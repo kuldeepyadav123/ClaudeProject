@@ -24,9 +24,12 @@ inline per agent.
 - App repo (development): env var `GITHUB_REPO_NAME`
   (`kuldeepyadav123/ClaudeProject`), this working directory
 - Test repo (Playwright/Gherkin automation): env var `GITHUB_TEST_REPO_NAME`
-  (`kuldeepyadav123/ClaudeProject-tests`), cloned locally as a sibling
-  folder: `../ClaudeProject-tests` — `qa-test-engineer` writes and
-  commits test files there
+  (`kuldeepyadav123/ClaudeProject` — the same GitHub repo), on its own
+  branch, env var `GITHUB_TEST_BASE_BRANCH` (`test-automation`). That
+  branch has separate history from `main` and holds only the test
+  framework. It is checked out locally as a sibling folder,
+  `../ClaudeProject-tests` — `qa-test-engineer` writes and commits test
+  files there, never in this working directory
 - Application under test runs locally at: http://localhost:5050
 
 ## Jira Configuration
@@ -65,7 +68,8 @@ inline per agent.
 - Test repo: feature/tests-{{STORY_ID}}
   Example: feature/tests-EPMEDUAI-3365
 - Short description: max 5 words, lowercase, hyphen separated
-- Always branch from: GITHUB_DEFAULT_BRANCH
+- Always branch from: GITHUB_DEFAULT_BRANCH (app work) or
+  GITHUB_TEST_BASE_BRANCH (test work); PRs target the same branch
 
 ## Commit Message Format
 - Format: [{{STORY_ID}}] {{description}}

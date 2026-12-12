@@ -18,7 +18,10 @@ the app repo or the test repo.
 - `GITHUB_TOKEN`: for authentication
 - `GITHUB_REPO_NAME`: app repo, owner/repo format
 - `GITHUB_TEST_REPO_NAME`: test repo, owner/repo format
-- `GITHUB_DEFAULT_BRANCH`: base branch e.g. main
+- `GITHUB_DEFAULT_BRANCH`: base branch for the app repo, e.g. main
+- `GITHUB_TEST_BASE_BRANCH`: base branch for the test repo, e.g.
+  test-automation (the test code lives on its own branch of the same
+  GitHub repo, so test work must never branch from main)
 
 ## Configuration
 Read from `.claude/config/pipeline-config.md`:
@@ -61,11 +64,16 @@ covers both `repo_target` values. Then:
 
 ## Steps
 1. Run pre-flight checks
-2. Resolve target repo from repo_target
+2. Resolve target repo from repo_target. Run git in the matching
+   local folder: this working directory for `app`, the sibling
+   `../ClaudeProject-tests` folder for `test` (see
+   `config/pipeline-config.md`)
 3. Check if feature branch exists in that repo
-4. If branch does not exist, create from `GITHUB_DEFAULT_BRANCH`:
-   - App repo: `feature/claude-EPMEDUAI-{{NUMBER}}-{{description}}`
-   - Test repo: `feature/tests-EPMEDUAI-{{NUMBER}}`
+4. If branch does not exist, create it:
+   - App repo: `feature/claude-EPMEDUAI-{{NUMBER}}-{{description}}`,
+     from `GITHUB_DEFAULT_BRANCH`
+   - Test repo: `feature/tests-EPMEDUAI-{{NUMBER}}`, from
+     `GITHUB_TEST_BASE_BRANCH` (never from main)
 5. Checkout feature branch
 6. Stage specified files only (not all changes)
 7. Verify .env is not staged — remove if accidentally staged

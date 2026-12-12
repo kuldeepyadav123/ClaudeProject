@@ -29,7 +29,9 @@ repo via the project-scoped `github-mcp` MCP server (configured in
 ## Required Environment Variables (read by the `github-mcp` MCP server itself)
 - `GITHUB_REPO_NAME`: app repo, owner/repo format
 - `GITHUB_TEST_REPO_NAME`: test repo, owner/repo format
-- `GITHUB_DEFAULT_BRANCH`: base branch for PR target
+- `GITHUB_DEFAULT_BRANCH`: PR base branch for the app repo
+- `GITHUB_TEST_BASE_BRANCH`: PR base branch for the test repo (e.g.
+  test-automation) — a test PR must never target main
 
 This skill does not read `GITHUB_PERSONAL_ACCESS_TOKEN` itself — the `github-mcp` MCP
 server holds it (loaded from `.env` at server startup, per
@@ -83,7 +85,9 @@ server holds it (loaded from `.env` at server startup, per
    and stop
 7. If PR does not exist (regardless of `action`): call
    `mcp__github-mcp__create_pull_request` with `owner`, `repo`, `title`,
-   `head: source_branch`, `base: GITHUB_DEFAULT_BRANCH`, `body`
+   `head: source_branch`, `body`, and `base`: `GITHUB_DEFAULT_BRANCH`
+   for `repo_target: app`, `GITHUB_TEST_BASE_BRANCH` for
+   `repo_target: test`
 8. Return PR URL and PR number
 
 ## Output
