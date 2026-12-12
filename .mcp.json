@@ -21,8 +21,7 @@
       ],
       "env": {
         "JIRA_URL": "${JIRA_URL}",
-        "JIRA_USER_EMAIL": "${JIRA_USER_EMAIL}",
-        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
+        "JIRA_PERSONAL_TOKEN": "${JIRA_PERSONAL_TOKEN}"
       }
     },
     "confluence-mcp": {
