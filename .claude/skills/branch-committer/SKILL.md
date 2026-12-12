@@ -67,7 +67,7 @@ covers both `repo_target` values. Then:
 2. Resolve target repo from repo_target. Run git in the matching
    local folder: this working directory for `app`, the sibling
    `../ClaudeProject-tests` folder for `test` (see
-   `config/pipeline-config.md`)
+   `.claude/config/pipeline-config.md`)
 3. Check if feature branch exists in that repo
 4. If branch does not exist, create it:
    - App repo: `feature/claude-EPMEDUAI-{{NUMBER}}-{{description}}`,

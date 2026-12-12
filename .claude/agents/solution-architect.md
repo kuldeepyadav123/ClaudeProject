@@ -86,9 +86,21 @@ Never touch `impl-plan-{{STORY_ID}}.md` — that belongs to
 YES — chat-based, on the design **content** (not the Confluence
 page — the human sees and approves the design first; the Confluence
 publish in step 14 happens only after that approval, never before)
-- APPROVE → publish Confluence Design page (step 14), then return
+- APPROVE → change the design's Status line to `Status: APPROVED`
+  (Edit, that line only — the `record-stage-progress` hook reads it),
+  then publish Confluence Design page (step 14), then return
   control to `docs-coordinator`, which hands the full `docs/{{STORY_ID}}/`
   bundle to `code-developer`
+
+## Post-Approval Mode
+When invoked with "APPROVED — post-approval mode" for a story, skip
+steps 1-13 and do only this:
+1. Set the design's Status line to `Status: APPROVED`
+2. Do step 14 (search for the page by title first; update it if it
+   exists, create it otherwise)
+3. Report the Confluence page URL
+Never re-write the design content in this mode. If the publish is
+refused or fails, stop and say so — do not report it as published.
 - REJECT → ask what specifically needs to change, then make a
   targeted edit to just those sections — do not regenerate the
   whole design doc from scratch, and do not touch Confluence until a

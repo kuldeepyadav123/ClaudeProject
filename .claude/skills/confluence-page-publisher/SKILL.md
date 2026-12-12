@@ -46,7 +46,7 @@ agent's normal config/env lookup (not by reading `.env` into context):
 - `CONFLUENCE_PARENT_PAGE_ID`: parent page to nest under
 
 ## Configuration
-Read from `config/pipeline-config.md`:
+Read from `.claude/config/pipeline-config.md`:
 - Page title format
 - Batch Summary sections structure
 

@@ -78,9 +78,25 @@ open a PR.
 YES — chat-based, on the plan **content** (not the PR — the human
 sees and approves the plan first; the branch/PR creation in steps
 12-13 happens only after that approval, never before)
-- APPROVE → create branch, commit, open partial-body PR (steps
-  12-13), then return control to `docs-coordinator`, proceed to
+- APPROVE → change the plan's Status line to `Status: APPROVED`
+  (Edit, that line only — the `record-stage-progress` hook reads it),
+  then create branch, commit, open partial-body PR (steps 12-13),
+  then return control to `docs-coordinator`, proceed to
   `solution-architect`
+
+## Post-Approval Mode
+A subagent finishes when it returns, so the APPROVE usually arrives
+after this agent has already presented the plan and ended. When
+invoked with "APPROVED — post-approval mode" for a story, skip steps
+1-11 and do only this:
+1. Set the plan's Status line to `Status: APPROVED`
+2. If the feature branch does not exist yet, do step 12 (branch +
+   one commit of requirements + plan)
+3. If the Dev PR does not exist yet, do step 13 (open the partial PR)
+4. Report the branch name, commit SHA and PR URL
+Never re-write the plan content in this mode. If any git or GitHub
+step is refused (for example a permission prompt was declined), stop
+and say exactly which step did not happen.
 - REJECT → ask what specifically needs to change, then make a
   targeted edit to just those tasks/sections — do not regenerate
   the whole plan from scratch, and do not touch git/GitHub until a

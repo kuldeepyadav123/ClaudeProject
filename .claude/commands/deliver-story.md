@@ -165,10 +165,28 @@ Pass this context explicitly in each Task tool invocation — a called subagent 
 
 ## Human Checkpoints Detail
 
-Each stage agent owns and executes its own checkpoint directly (asks
-the human in chat, waits for APPROVE/REJECT) — this session doesn't
-intercept or re-ask on their behalf, just waits for each stage to
-report its result before invoking the next one.
+A Task-invoked agent ends when it returns its result, so it cannot sit
+and wait for a chat reply. Every checkpoint therefore runs like this:
+
+1. The agent writes its draft (or findings) and returns.
+2. This session shows the human what the agent produced and asks for
+   APPROVE or REJECT. Do not continue until the human answers.
+3. On APPROVE, if the stage has an on-APPROVE action (commit/PR,
+   Confluence publish, posting PR comments, test PR), invoke the same
+   agent again with "APPROVED — post-approval mode" so it does only
+   that action. Tell the human that Claude Code may show its own
+   permission prompt for the commit, push, PR or publish, and that it
+   has to be allowed for the step to happen.
+4. Check the agent's report: if the action did not happen (for
+   example the permission prompt was declined), say so and offer to
+   retry. Do not move to the next stage until it has happened.
+5. On REJECT, invoke the same agent with the human's feedback for a
+   targeted revision, then go back to step 2.
+
+For the three documentation stages, "approved" is recorded in the
+document itself (`Status: APPROVED`), which the
+`record-stage-progress` hook turns into the pipeline log and resume
+point.
 
 ### Gap Scanner (optional, or automatic on an empty backlog)
 The scan itself needs no human trigger when it auto-fires on a zero-result Backlog Mode query (repo-only, read-only, no external action). Chat-based checkpoint that does exist: human picks which candidate(s) from the ranked list to pursue, if any. Each pick is handed off individually to Stage 0 — picking a candidate here is not itself an APPROVE for creating a Jira issue; that happens in Stage 0's own checkpoint below.
@@ -211,7 +229,7 @@ Human runs tests locally, reports "TESTING COMPLETE. Results: X passed, Y failed
 If the whole session dies rather than just one stage failing (token limit hit, network drop, session closed by accident), do not try to reconstruct context from memory. Instead:
 
 1.  Open a new Claude Code session
-2.  Run `/resume-story EPMEDUAI-{{NUMBER}}`, which reads docs/{{STORY_ID}}/resume-context.md — kept up to date automatically by the `record-stage-progress.js` PostToolUse hook after every approved stage, always reflecting the last approved stage and exactly what to do next
+2.  Run `/resume-story EPMEDUAI-{{NUMBER}}`, which reads docs/{{STORY_ID}}/resume-context.md — kept up to date automatically by the `record-stage-progress.js` PostToolUse hook whenever a requirements/plan/design document is written or edited. It reads each document's `Status:` line, so a draft is never shown as approved, and its Next Action says whether to get an APPROVE, run a post-approval step (commit/PR or Confluence), or invoke the next agent
 3.  That command invokes the "Next Action" agent it names via the Task tool directly — no orchestrator involved. See `.claude/hooks/record-stage-progress.js` for exactly how that file is written.
 
 ## Rules

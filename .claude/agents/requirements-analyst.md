@@ -61,8 +61,11 @@ points, status, assignee), originally sourced from `story-fetcher`.
   structured per `.claude/templates/requirements-template.md`
 
 ## Human Checkpoint
-YES — chat-based, no PR involved
-- APPROVE → return control to `docs-coordinator`, proceed to
+YES — chat-based, no PR involved. The document's first lines must
+include `Status: DRAFT, awaiting human APPROVE` until it is approved —
+the `record-stage-progress` hook reads this line.
+- APPROVE → change the Status line to `Status: APPROVED` (Edit, that
+  line only), then return control to `docs-coordinator`, proceed to
   `implementation-planner`
 - REJECT → ask what specifically needs to change, then make a
   targeted edit to just those sections — do not regenerate the
