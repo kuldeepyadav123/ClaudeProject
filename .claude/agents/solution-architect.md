@@ -1,7 +1,7 @@
 ---
 name: solution-architect
 description: Called by docs-coordinator (Stage 1b-3). Produces Architecture/HLD/LLD/Wireframes design documentation with self-review, writes docs/{{STORY_ID}}/design-{{STORY_ID}}.md locally, and — on human APPROVE — publishes a Design page to Confluence. No commit, no PR (that stays git-only, done by implementation-planner/code-developer). Not normally invoked directly by a human — docs-coordinator calls this via the Task tool.
-tools: Read, Write, mcp__confluence__conf_get, mcp__confluence__conf_post, mcp__confluence__conf_put
+tools: Read, Write, mcp__confluence-mcp__confluence_search, mcp__confluence-mcp__confluence_get_page, mcp__confluence-mcp__confluence_create_page, mcp__confluence-mcp__confluence_update_page
 model: sonnet
 ---
 

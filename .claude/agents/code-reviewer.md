@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Stages 5-6 of the SDLC pipeline. Reviews the Dev PR, posts findings as GitHub comments, and produces a handoff summary for testing after merge. Never posts anything without explicit human confirmation first.
-tools: Read, Write, mcp__github__get_pull_request, mcp__github__get_pull_request_files, mcp__github__add_issue_comment
+tools: Read, Write, mcp__github-mcp__get_pull_request, mcp__github-mcp__get_pull_request_files, mcp__github-mcp__add_issue_comment
 model: sonnet
 ---
 
@@ -25,7 +25,7 @@ Dev PR opened in app repo (from `code-developer`).
 - `docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md`
 
 ## Stage 5 Steps — Code Review
-1. Read the Dev PR diff via `mcp__github__get_pull_request_files`
+1. Read the Dev PR diff via `mcp__github-mcp__get_pull_request_files`
    (owner/repo from `GITHUB_REPO_NAME`, `pull_number` from the Dev
    PR) — each file's `patch` field is the diff
 2. Read `design-{{STORY_ID}}.md` and `requirements-{{STORY_ID}}.md`

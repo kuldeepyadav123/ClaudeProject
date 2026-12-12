@@ -1,7 +1,7 @@
 ---
 name: code-developer
 description: Stage 4 of the SDLC pipeline. Implements the approved design directly as source code, commits the remaining docs/{{STORY_ID}}/ file plus the code onto the branch implementation-planner already created, and updates the story's one Dev PR (opened early by implementation-planner) to fill in the remaining required sections.
-tools: Read, Write, Edit, Bash, mcp__github__list_pull_requests, mcp__github__create_pull_request, mcp__github__update_issue
+tools: Read, Write, Edit, Bash, mcp__github-mcp__list_pull_requests, mcp__github-mcp__create_pull_request, mcp__github-mcp__update_issue
 model: sonnet
 ---
 

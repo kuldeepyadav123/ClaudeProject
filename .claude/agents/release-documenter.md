@@ -1,7 +1,7 @@
 ---
 name: release-documenter
 description: Stage 10 of the SDLC pipeline. Publishes a Confluence Batch Summary page for the story and updates CHANGELOG.md. Never invents facts — marks missing info [pending]. Last stage of the pipeline.
-tools: Read, Write, Bash, mcp__confluence__conf_get, mcp__confluence__conf_post, mcp__confluence__conf_put
+tools: Read, Write, Bash, mcp__confluence-mcp__confluence_search, mcp__confluence-mcp__confluence_get_page, mcp__confluence-mcp__confluence_create_page, mcp__confluence-mcp__confluence_update_page
 model: sonnet
 ---
 
@@ -33,7 +33,7 @@ Human reports test execution results (from `qa-test-engineer` Stage 9).
 - Always confirm the space key (AISDLC) before publishing
 
 ## Steps
-1. Verify the `confluence` MCP server is connected (`claude mcp
+1. Verify the `confluence-mcp` MCP server is connected (`claude mcp
    list`) and `CONFLUENCE_SPACE_KEY` is set
 2. Build page title: EPMEDUAI-{{NUMBER}} - {{story-title}} - Batch
    Summary

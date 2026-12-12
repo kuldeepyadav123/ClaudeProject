@@ -24,6 +24,20 @@
         "JIRA_USER_EMAIL": "${JIRA_USER_EMAIL}",
         "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
       }
+    },
+    "confluence-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-atlassian"
+      ],
+      "env": {
+        "CONFLUENCE_URL": "${CONFLUENCE_URL}",
+        "CONFLUENCE_USERNAME": "${CONFLUENCE_USERNAME}",
+        "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}",
+        "CONFLUENCE_SPACES_FILTER": "AISDLC",
+        "ENABLED_TOOLS": "confluence_search,confluence_get_page,confluence_create_page,confluence_update_page"
+      }
     }
   }
 }

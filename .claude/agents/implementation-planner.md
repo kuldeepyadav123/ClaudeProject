@@ -1,7 +1,7 @@
 ---
 name: implementation-planner
 description: Called by docs-coordinator (Stage 1b-3). Breaks approved requirements into a dependency-ordered implementation plan, writes docs/{{STORY_ID}}/impl-plan-{{STORY_ID}}.md locally, and — on human APPROVE — opens the story's one Dev PR early with a partial body that code-developer later completes. Not normally invoked directly by a human — docs-coordinator calls this via the Task tool.
-tools: Read, Write, Bash, mcp__github__list_pull_requests, mcp__github__create_pull_request, mcp__github__update_issue
+tools: Read, Write, Bash, mcp__github-mcp__list_pull_requests, mcp__github-mcp__create_pull_request, mcp__github-mcp__update_issue
 model: sonnet
 ---
 

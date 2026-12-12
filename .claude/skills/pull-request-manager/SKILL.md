@@ -1,13 +1,13 @@
 ---
 name: pull-request-manager
-description: Create or update a Pull Request in either the app repo or the test repo via the project's `github` MCP server, enforcing required PR body sections. Use whenever implementation-planner, code-developer, or qa-test-engineer needs to open or update a PR.
+description: Create or update a Pull Request in either the app repo or the test repo via the project's `github-mcp` MCP server, enforcing required PR body sections. Use whenever implementation-planner, code-developer, or qa-test-engineer needs to open or update a PR.
 ---
 
 # PR Creator Skill
 
 ## Purpose
 Create or update a Pull Request in either the app repo or the test
-repo via the project-scoped `github` MCP server (configured in
+repo via the project-scoped `github-mcp` MCP server (configured in
 `.mcp.json`, backed by `@modelcontextprotocol/server-github`).
 
 ## Used By
@@ -16,22 +16,22 @@ repo via the project-scoped `github` MCP server (configured in
 - `qa-test-engineer` (test repo — Test PR)
 
 ## Required Tools
-- `mcp__github__list_pull_requests` — check for an existing PR on the branch
-- `mcp__github__create_pull_request` — open a new PR
-- `mcp__github__update_issue` — update an existing PR's title/body
+- `mcp__github-mcp__list_pull_requests` — check for an existing PR on the branch
+- `mcp__github-mcp__create_pull_request` — open a new PR
+- `mcp__github-mcp__update_issue` — update an existing PR's title/body
   (GitHub stores PR title/body on the underlying issue record, so
   `update_issue` with the PR's number as `issue_number` is the
   correct tool — there is no separate `update_pull_request` tool)
-- **Never call** `mcp__github__merge_pull_request` — merging is
+- **Never call** `mcp__github-mcp__merge_pull_request` — merging is
   always a manual human action (Rule 2, AGENTS.md's Pipeline Rules section); this
   skill only ever creates or updates PRs, never merges them
 
-## Required Environment Variables (read by the `github` MCP server itself)
+## Required Environment Variables (read by the `github-mcp` MCP server itself)
 - `GITHUB_REPO_NAME`: app repo, owner/repo format
 - `GITHUB_TEST_REPO_NAME`: test repo, owner/repo format
 - `GITHUB_DEFAULT_BRANCH`: base branch for PR target
 
-This skill does not read `GITHUB_TOKEN` itself — the `github` MCP
+This skill does not read `GITHUB_PERSONAL_ACCESS_TOKEN` itself — the `github-mcp` MCP
 server holds it (loaded from `.env` at server startup, per
 `.mcp.json`).
 
@@ -61,8 +61,8 @@ server holds it (loaded from `.env` at server startup, per
   unless `allow_partial` is true, in which case only `Summary` is
   required and any other missing section must be marked `[pending: ...]`
 - If any required section missing: stop and request missing content
-- If the `mcp__github__*` tools aren't available, stop and tell the
-  human: "The `github` MCP server isn't connected — run `claude mcp
+- If the `mcp__github-mcp__*` tools aren't available, stop and tell the
+  human: "The `github-mcp` MCP server isn't connected — run `claude mcp
   list` to check its status, or restart the session after approving
   it."
 
@@ -72,17 +72,17 @@ server holds it (loaded from `.env` at server startup, per
 3. Validate PR body sections present (full check, or partial check
    if `allow_partial`)
 4. Check if PR already exists for this branch — call
-   `mcp__github__list_pull_requests` with `owner`, `repo`,
+   `mcp__github-mcp__list_pull_requests` with `owner`, `repo`,
    `head: "{{owner}}:{{source_branch}}"`, `state: "open"`
 5. If PR exists and `action` is "create" (default): return existing
    PR URL and stop — never open a second PR for the same branch
 6. If PR exists and `action` is "update": call
-   `mcp__github__update_issue` with `owner`, `repo`,
+   `mcp__github-mcp__update_issue` with `owner`, `repo`,
    `issue_number: {{pr_number}}`, and only the fields being changed
    (typically `body`, sometimes `title`). Return the updated PR URL
    and stop
 7. If PR does not exist (regardless of `action`): call
-   `mcp__github__create_pull_request` with `owner`, `repo`, `title`,
+   `mcp__github-mcp__create_pull_request` with `owner`, `repo`, `title`,
    `head: source_branch`, `base: GITHUB_DEFAULT_BRANCH`, `body`
 8. Return PR URL and PR number
 
@@ -95,9 +95,9 @@ On success:
 - status: created, updated, or already_exists
 
 ## Error Handling
-- `mcp__github__*` tool call fails with an auth/permission error:
-  → Show: "The `github` MCP server's credentials are invalid or
-    lack repo/pull_requests scope — check GITHUB_TOKEN in .env and
+- `mcp__github-mcp__*` tool call fails with an auth/permission error:
+  → Show: "The `github-mcp` MCP server's credentials are invalid or
+    lack repo/pull_requests scope — check GITHUB_PERSONAL_ACCESS_TOKEN in .env and
     restart the session so the MCP server reloads it"
 - Source branch not found:
   → Show: "Branch {{source_branch}} not found on remote.
@@ -115,5 +115,5 @@ On success:
 - 422 Validation error from the tool call:
   → Show full error message returned by the MCP tool
 - MCP tool call times out or errors with a connection failure:
-  → "Cannot reach the `github` MCP server. Run `claude mcp list` to
+  → "Cannot reach the `github-mcp` MCP server. Run `claude mcp list` to
     check its status"

@@ -147,22 +147,23 @@ change in one place, and every agent/skill's own `## Rules` section
 just points back to this section by number.
 
 ### 1. Jira — Read-Only, One Narrow Create Exception
-- Only `story-fetcher` may call the project's `jira` MCP server
-  (`.mcp.json`, backed by `@aashari/mcp-server-atlassian-jira`), and
-  only via the `jira-story-gateway` skill
-- `jira-story-gateway` is GET-only (`mcp__jira__jira_get`) for browsing the
-  backlog or fetching a story (Modes 1-2, 4). The **only** write
-  action permitted anywhere in the pipeline is `jira-story-gateway` Mode 3
-  — creating exactly one new Story issue via `mcp__jira__jira_post`,
+- Only `story-fetcher` may call the project's `jira-mcp` MCP server
+  (`.mcp.json`, backed by `mcp-atlassian`), and only via the
+  `jira-story-gateway` skill
+- `jira-story-gateway` is read-only (`mcp__jira-mcp__jira_get_issue`,
+  `mcp__jira-mcp__jira_search`) for browsing the backlog or fetching
+  a story (Modes 1-2, 4). The **only** write action permitted
+  anywhere in the pipeline is `jira-story-gateway` Mode 3 — creating
+  exactly one new Story issue via `mcp__jira-mcp__jira_create_issue`,
   from a human-approved title/description/acceptance criteria draft
   (optional Stage 0, see `story-fetcher.md`). No agent — `story-fetcher`
-  included — may call `mcp__jira__jira_put`, `mcp__jira__jira_patch`,
-  or `mcp__jira__jira_delete`, ever, even though the MCP server
-  exposes those tools
+  included — may call `jira_update_issue`, `jira_transition_issue`,
+  `jira_add_comment`, `jira_delete_issue` or any other `jira-mcp`
+  write tool, ever, even though the MCP server exposes those tools
 - If a stage would normally reflect a status change back to Jira
   (e.g. "story now in development"), it must NOT do this
   automatically — tell the human to update Jira manually if needed
-- No agent other than `story-fetcher` may be granted the `mcp__jira__*`
+- No agent other than `story-fetcher` may be granted the `mcp__jira-mcp__*`
   tools or attempt to reach Jira directly
 - Stage 0 (create) is optional and additive — the existing Stage 1a
   entry points (`/deliver-story`, `/deliver-story EPMEDUAI-{{NUMBER}}`)
@@ -171,12 +172,12 @@ just points back to this section by number.
 ### 2. GitHub — Scoped Write Access
 - Only `branch-committer` may commit/push (via local `git`, not the
   MCP server); only `pull-request-manager` may open or update a PR (via the
-  project's `github` MCP server, `.mcp.json`, backed by
+  project's `github-mcp` MCP server, `.mcp.json`, backed by
   `@modelcontextprotocol/server-github`); only `review-comment-poster` may
-  post PR comments (also via the `github` MCP server) — no agent
-  writes git history or calls `mcp__github__*` tools outside these
+  post PR comments (also via the `github-mcp` MCP server) — no agent
+  writes git history or calls `mcp__github-mcp__*` tools outside these
   skills
-- No agent ever calls `mcp__github__merge_pull_request` or otherwise
+- No agent ever calls `mcp__github-mcp__merge_pull_request` or otherwise
   merges a PR — merging is always a manual human action, confirmed
   back to the agent in chat
 - No agent pushes directly to `main`/`GITHUB_DEFAULT_BRANCH` —
@@ -191,14 +192,15 @@ just points back to this section by number.
 
 ### 3. Confluence — Two Named Pages, Scoped Space
 - Only `release-documenter` and `solution-architect` may call
-  `confluence-page-publisher`, which talks to the project's `confluence`
-  MCP server (`.mcp.json`, backed by
-  `@aashari/mcp-server-atlassian-confluence`) via
-  `mcp__confluence__conf_get`/`conf_post`/`conf_put`
+  `confluence-page-publisher`, which talks to the project's
+  `confluence-mcp` MCP server (`.mcp.json`, a separate
+  `mcp-atlassian` instance with only Confluence credentials) via
+  `mcp__confluence-mcp__confluence_search`/`confluence_get_page`/
+  `confluence_create_page`/`confluence_update_page`
 - Each may only create or update its own one named page per story,
   in space `AISDLC` — `release-documenter`: the Batch Summary page;
   `solution-architect`: the Design page — never call
-  `mcp__confluence__conf_delete`, never touch pages outside that
+  `confluence_delete_page`, never touch pages outside that
   space or that don't match the story's title format
 
 ### 4. Data Integrity — Never Invent

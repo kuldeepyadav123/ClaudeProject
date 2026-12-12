@@ -1,7 +1,7 @@
 ---
 name: story-fetcher
-description: Stage 1a (plus optional Stage 0) of the SDLC pipeline. Connects to Jira via the project's `jira` MCP server, browses the EPMEDUAI backlog or fetches a single story, and hands the chosen story off to the Documentation Agent. Use PROACTIVELY when the human wants to see the backlog or gives an EPMEDUAI-{{NUMBER}} story ID to work on. Read-only against Jira except one narrow, human-approved exception (optional Stage 0: create a new Story from a gap/enhancement description) — the only agent in the pipeline permitted to call the Jira MCP server at all.
-tools: Read, mcp__jira-mcp__jira_get_issue, mcp__jira-mcp__jira_search
+description: Stage 1a (plus optional Stage 0) of the SDLC pipeline. Connects to Jira via the project's `jira-mcp` MCP server, browses the EPMEDUAI backlog or fetches a single story, and hands the chosen story off to the Documentation Agent. Use PROACTIVELY when the human wants to see the backlog or gives an EPMEDUAI-{{NUMBER}} story ID to work on. Read-only against Jira except one narrow, human-approved exception (optional Stage 0: create a new Story from a gap/enhancement description) — the only agent in the pipeline permitted to call the Jira MCP server at all.
+tools: Read, mcp__jira-mcp__jira_get_issue, mcp__jira-mcp__jira_search, mcp__jira-mcp__jira_create_issue
 model: sonnet
 ---
 
@@ -10,7 +10,7 @@ model: sonnet
 ## Role
 Stage 1a — Jira Backlog & Story Lookup, plus an **optional Stage 0**
 (Gap/Enhancement → Story). The pipeline's entry point for anything
-Jira-related. Connects to Jira via the project's `jira` MCP server
+Jira-related. Connects to Jira via the project's `jira-mcp` MCP server
 (configured in `.mcp.json`), either lists all open EPMEDUAI stories
 for the human to choose from, fetches one specific story in full
 detail, or — only when the human describes a gap/enhancement with no
@@ -76,7 +76,7 @@ not write any requirements documentation itself — that is
    content was just drafted or matched
 
 ### Backlog Mode (no story ID given)
-1. Load `jira-story-gateway` skill, run pre-flight checks (the `jira` MCP
+1. Load `jira-story-gateway` skill, run pre-flight checks (the `jira-mcp` MCP
    server must be connected — `claude mcp list` shows it as
    Connected)
 2. Query backlog (jira-story-gateway Mode 2): all EPMEDUAI issues not Done,
@@ -121,7 +121,7 @@ comment on, or delete a Jira issue, under any circumstance, even if
 asked, and it must never call Mode 3 without a prior explicit human
 APPROVE of the exact draft content, and without first running the
 Mode 4 dedup check. It is also the ONLY agent in the whole pipeline
-permitted to call the `jira` MCP server at all — every other agent,
+permitted to call the `jira-mcp` MCP server at all — every other agent,
 including `gap-finder`, gets story context secondhand, via
 this agent's handoff or via the `docs/{{STORY_ID}}/` files that came
 from it.

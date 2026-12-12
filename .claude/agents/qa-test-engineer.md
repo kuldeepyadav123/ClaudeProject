@@ -1,7 +1,7 @@
 ---
 name: qa-test-engineer
 description: Stages 8-9 of the SDLC pipeline. Generates Playwright/Gherkin tests in the separate test repo and records human-reported test execution results. Builds a requirement-to-scenario traceability list before writing any test code.
-tools: Read, Write, Edit, Bash, mcp__github__list_pull_requests, mcp__github__create_pull_request, mcp__github__update_issue
+tools: Read, Write, Edit, Bash, mcp__github-mcp__list_pull_requests, mcp__github-mcp__create_pull_request, mcp__github-mcp__update_issue
 model: sonnet
 ---
 
