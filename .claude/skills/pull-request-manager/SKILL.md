@@ -1,6 +1,6 @@
 ---
-name: pr-creator
-description: Create or update a Pull Request in either the app repo or the test repo via the project's `github` MCP server, enforcing required PR body sections. Use whenever planner-subagent, developer-agent, or tester-agent needs to open or update a PR.
+name: pull-request-manager
+description: Create or update a Pull Request in either the app repo or the test repo via the project's `github` MCP server, enforcing required PR body sections. Use whenever implementation-planner, code-developer, or qa-test-engineer needs to open or update a PR.
 ---
 
 # PR Creator Skill
@@ -11,9 +11,9 @@ repo via the project-scoped `github` MCP server (configured in
 `.mcp.json`, backed by `@modelcontextprotocol/server-github`).
 
 ## Used By
-- `planner-subagent` (app repo — opens the Dev PR early, partial body)
-- `developer-agent` (app repo — reuses the same Dev PR, updates its body)
-- `tester-agent` (test repo — Test PR)
+- `implementation-planner` (app repo — opens the Dev PR early, partial body)
+- `code-developer` (app repo — reuses the same Dev PR, updates its body)
+- `qa-test-engineer` (test repo — Test PR)
 
 ## Required Tools
 - `mcp__github__list_pull_requests` — check for an existing PR on the branch
@@ -44,14 +44,14 @@ server holds it (loaded from `.env` at server startup, per
   - App repo: Summary, Changes Made, Known Limitations,
     Reviewer Checklist
   - Test repo: Summary, Scenarios Covered, Files Changed
-- allow_partial: optional, default false. When true (planner-subagent's
+- allow_partial: optional, default false. When true (implementation-planner's
   early-PR call only), skip the full-section check — pr_body only
   needs a `Summary` section; any section not yet knowable (e.g.
   `Changes Made` before code exists) must be explicitly marked
   `[pending: ...]` rather than omitted silently
 - action: optional, default "create". Set to "update" to update an
-  already-existing PR's title/body in place (developer-agent uses
-  this to fill in the sections planner-subagent marked `[pending]`)
+  already-existing PR's title/body in place (code-developer uses
+  this to fill in the sections implementation-planner marked `[pending]`)
 
 ## Pre-flight Checks
 - Resolve `owner`/`repo` from `GITHUB_REPO_NAME` or
@@ -101,7 +101,7 @@ On success:
     restart the session so the MCP server reloads it"
 - Source branch not found:
   → Show: "Branch {{source_branch}} not found on remote.
-           Ensure git-committer pushed the branch"
+           Ensure branch-committer pushed the branch"
 - PR already exists and action is "create":
   → Show existing PR URL, do not create duplicate
 - `action` is "update" but no PR exists for the branch:

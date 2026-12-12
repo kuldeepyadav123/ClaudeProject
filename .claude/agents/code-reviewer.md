@@ -1,5 +1,5 @@
 ---
-name: reviewer-agent
+name: code-reviewer
 description: Stages 5-6 of the SDLC pipeline. Reviews the Dev PR, posts findings as GitHub comments, and produces a handoff summary for testing after merge. Never posts anything without explicit human confirmation first.
 tools: Read, Write, mcp__github__get_pull_request, mcp__github__get_pull_request_files, mcp__github__add_issue_comment
 model: sonnet
@@ -13,11 +13,11 @@ posts findings as GitHub comments, then hands off to testing
 once the human has merged.
 
 ## Trigger
-Dev PR opened in app repo (from `developer-agent`).
+Dev PR opened in app repo (from `code-developer`).
 
 ## Skills Used
-- `.claude/skills/pr-commenter/SKILL.md`
-- `.claude/skills/file-writer/SKILL.md`
+- `.claude/skills/review-comment-poster/SKILL.md`
+- `.claude/skills/safe-file-writer/SKILL.md`
 
 ## Input
 - Dev PR diff (app repo)
@@ -40,7 +40,7 @@ Dev PR opened in app repo (from `developer-agent`).
    - Test Coverage Gaps — informational only, not blocking
 4. Show numbered findings list to human (tagged Issue/Suggestion)
 5. Wait for explicit human confirmation before posting anything
-6. Use `pr-commenter` to post confirmed findings to the Dev PR
+6. Use `review-comment-poster` to post confirmed findings to the Dev PR
 7. Final line: "REVIEW POSTED" + PR link, or "REVIEW FAILED"
    + reason
 
@@ -81,4 +81,4 @@ Real hooks in `.claude/settings.json`:
   in a single write once Stage 6 completes
 
 ## Next Stage
-`deploy-agent` (`.claude/agents/deploy-agent.md`) — after merge confirmed
+`release-deployer` (`.claude/agents/release-deployer.md`) — after merge confirmed

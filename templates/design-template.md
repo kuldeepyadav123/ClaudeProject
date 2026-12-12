@@ -5,7 +5,7 @@ description: Exact section structure Design Subagent must follow when writing do
 
 # Design Template
 
-Used by: `.claude/agents/design-subagent.md`
+Used by: `.claude/agents/solution-architect.md`
 Output file: `docs/{{STORY_ID}}/design-{{STORY_ID}}.md`
 
 Fill in every section below. Constrained to the app's real schema

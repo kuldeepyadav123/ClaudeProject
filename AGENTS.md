@@ -15,7 +15,7 @@ this file, not those.
 > pipeline builds. If you're an agent asked to run a pipeline stage
 > (Jira lookup, requirements, planning, design, dev, review, deploy,
 > test, docs), read the Pipeline Rules section below and
-> `.claude/commands/run-pipeline.md` first — those rules govern
+> `.claude/commands/deliver-story.md` first — those rules govern
 > pipeline behavior and take precedence over general app conventions
 > below when the two overlap.
 
@@ -147,32 +147,32 @@ change in one place, and every agent/skill's own `## Rules` section
 just points back to this section by number.
 
 ### 1. Jira — Read-Only, One Narrow Create Exception
-- Only `jira-agent` may call the project's `jira` MCP server
+- Only `story-fetcher` may call the project's `jira` MCP server
   (`.mcp.json`, backed by `@aashari/mcp-server-atlassian-jira`), and
-  only via the `jira-reader` skill
-- `jira-reader` is GET-only (`mcp__jira__jira_get`) for browsing the
+  only via the `jira-story-gateway` skill
+- `jira-story-gateway` is GET-only (`mcp__jira__jira_get`) for browsing the
   backlog or fetching a story (Modes 1-2, 4). The **only** write
-  action permitted anywhere in the pipeline is `jira-reader` Mode 3
+  action permitted anywhere in the pipeline is `jira-story-gateway` Mode 3
   — creating exactly one new Story issue via `mcp__jira__jira_post`,
   from a human-approved title/description/acceptance criteria draft
-  (optional Stage 0, see `jira-agent.md`). No agent — `jira-agent`
+  (optional Stage 0, see `story-fetcher.md`). No agent — `story-fetcher`
   included — may call `mcp__jira__jira_put`, `mcp__jira__jira_patch`,
   or `mcp__jira__jira_delete`, ever, even though the MCP server
   exposes those tools
 - If a stage would normally reflect a status change back to Jira
   (e.g. "story now in development"), it must NOT do this
   automatically — tell the human to update Jira manually if needed
-- No agent other than `jira-agent` may be granted the `mcp__jira__*`
+- No agent other than `story-fetcher` may be granted the `mcp__jira__*`
   tools or attempt to reach Jira directly
 - Stage 0 (create) is optional and additive — the existing Stage 1a
-  entry points (`/run-pipeline`, `/run-pipeline AISDLC-{{NUMBER}}`)
+  entry points (`/deliver-story`, `/deliver-story AISDLC-{{NUMBER}}`)
   are unchanged and do not require it
 
 ### 2. GitHub — Scoped Write Access
-- Only `git-committer` may commit/push (via local `git`, not the
-  MCP server); only `pr-creator` may open or update a PR (via the
+- Only `branch-committer` may commit/push (via local `git`, not the
+  MCP server); only `pull-request-manager` may open or update a PR (via the
   project's `github` MCP server, `.mcp.json`, backed by
-  `@modelcontextprotocol/server-github`); only `pr-commenter` may
+  `@modelcontextprotocol/server-github`); only `review-comment-poster` may
   post PR comments (also via the `github` MCP server) — no agent
   writes git history or calls `mcp__github__*` tools outside these
   skills
@@ -187,17 +187,17 @@ just points back to this section by number.
   already-approved requirements + plan docs, and open the one Dev PR
   with a partial body — Developer Agent (Stage 4) reuses that same
   branch/PR rather than opening a second one, and updates its body
-  once code exists — see `docs-agent.md` / `planner-subagent.md`
+  once code exists — see `docs-coordinator.md` / `implementation-planner.md`
 
 ### 3. Confluence — Two Named Pages, Scoped Space
-- Only `confluence-agent` and `design-subagent` may call
-  `confluence-publisher`, which talks to the project's `confluence`
+- Only `release-documenter` and `solution-architect` may call
+  `confluence-page-publisher`, which talks to the project's `confluence`
   MCP server (`.mcp.json`, backed by
   `@aashari/mcp-server-atlassian-confluence`) via
   `mcp__confluence__conf_get`/`conf_post`/`conf_put`
 - Each may only create or update its own one named page per story,
-  in space `AISDLC` — `confluence-agent`: the Batch Summary page;
-  `design-subagent`: the Design page — never call
+  in space `AISDLC` — `release-documenter`: the Batch Summary page;
+  `solution-architect`: the Design page — never call
   `mcp__confluence__conf_delete`, never touch pages outside that
   space or that don't match the story's title format
 
@@ -214,7 +214,7 @@ just points back to this section by number.
 - Never hardcode credentials, tokens, or passwords in generated
   code or docs — always read from environment variables
 - `.env` is never read into context, written to, or committed by
-  any skill (enforced in `file-writer` and `git-committer`)
+  any skill (enforced in `safe-file-writer` and `branch-committer`)
 
 ### 6. Checkpoints
 - Never skip a human checkpoint silently, even on a stage marked

@@ -6,23 +6,23 @@ argument-hint: [EPMEDUAI-{{NUMBER}}]
 Run the full Agentic SDLC pipeline for Jira story `$ARGUMENTS`
 yourself, in this session — do not spawn a separate "orchestrator"
 subagent. You (the main session) directly Task-invoke each top-level
-stage agent below, in order, the same way `docs-agent.md` already
+stage agent below, in order, the same way `docs-coordinator.md` already
 Task-invokes its own 3 subagents one level down. A called subagent
 cannot see this session's conversation history, so pass it context
 explicitly in the Task invocation.
 
 - If an argument was given, it is a story ID in the form
-  EPMEDUAI-{{NUMBER}}: `$ARGUMENTS`. Task-invoke `jira-agent`
-  (`.claude/agents/jira-agent.md`) directly in Single Story Mode with
+  EPMEDUAI-{{NUMBER}}: `$ARGUMENTS`. Task-invoke `story-fetcher`
+  (`.claude/agents/story-fetcher.md`) directly in Single Story Mode with
   that ID.
-- If no argument was given, Task-invoke `jira-agent` in Backlog Mode
+- If no argument was given, Task-invoke `story-fetcher` in Backlog Mode
   so it lists the open EPMEDUAI stories for the human to choose from.
 - Optionally, if there's no existing story yet, the human may
-  describe a gap/enhancement directly in chat to trigger `jira-agent`'s
+  describe a gap/enhancement directly in chat to trigger `story-fetcher`'s
   optional Stage 0 (human-approved Jira story creation) first — it
   hands off into the same Stage 1a flow once the story exists. The
   human can also explicitly ask to scan the repo for enhancements to
-  trigger `gap-scanner-agent` — or it triggers automatically if
+  trigger `gap-finder` — or it triggers automatically if
   Backlog Mode's live query comes back with zero open stories.
 
 ## Pipeline Flow (ASCII)
@@ -50,8 +50,8 @@ explicitly in the Task invocation.
          │
          ▼
 EPMEDUAI Backlog / EPMEDUAI-{{NUMBER}}   ◄── unchanged entry points:
-         │                              /run-pipeline (backlog) or
-         ▼                              /run-pipeline EPMEDUAI-{{NUMBER}}
+         │                              /deliver-story (backlog) or
+         ▼                              /deliver-story EPMEDUAI-{{NUMBER}}
 ┌────────────────────────┐              skip Stage 0 entirely
 │ Stage 1a Jira Lookup     │──► story ID + fetched Jira details
 └────────────────────────┘
@@ -121,30 +121,30 @@ EPMEDUAI Backlog / EPMEDUAI-{{NUMBER}}   ◄── unchanged entry points:
 ## All Stage Agents (Task-invoke directly, in this order)
 
 -   Gap Scanner (optional before Stage 0, auto-triggered by Stage 1a
-    Backlog Mode on zero open stories): `.claude/agents/gap-scanner-agent.md`
+    Backlog Mode on zero open stories): `.claude/agents/gap-finder.md`
     — repo-only, never calls Jira directly
--   Stage 0 (optional): `.claude/agents/jira-agent.md` (same agent as
+-   Stage 0 (optional): `.claude/agents/story-fetcher.md` (same agent as
     Stage 1a — see its Stage 0 section)
--   Stage 1a: `.claude/agents/jira-agent.md`
--   Stage 1b-3: `.claude/agents/docs-agent.md`
-    -   `.claude/agents/requirements-subagent.md`
-    -   `.claude/agents/planner-subagent.md`
-    -   `.claude/agents/design-subagent.md`
--   Stage 4: `.claude/agents/developer-agent.md`
--   Stage 5–6: `.claude/agents/reviewer-agent.md`
--   Stage 7: `.claude/agents/deploy-agent.md`
--   Stage 8–9: `.claude/agents/tester-agent.md`
--   Stage 10: `.claude/agents/confluence-agent.md`
+-   Stage 1a: `.claude/agents/story-fetcher.md`
+-   Stage 1b-3: `.claude/agents/docs-coordinator.md`
+    -   `.claude/agents/requirements-analyst.md`
+    -   `.claude/agents/implementation-planner.md`
+    -   `.claude/agents/solution-architect.md`
+-   Stage 4: `.claude/agents/code-developer.md`
+-   Stage 5–6: `.claude/agents/code-reviewer.md`
+-   Stage 7: `.claude/agents/release-deployer.md`
+-   Stage 8–9: `.claude/agents/qa-test-engineer.md`
+-   Stage 10: `.claude/agents/release-documenter.md`
 
 ## All Skill Files
 
--   `.claude/skills/jira-reader/SKILL.md`
--   `.claude/skills/file-writer/SKILL.md`
--   `.claude/skills/git-committer/SKILL.md`
--   `.claude/skills/pr-creator/SKILL.md`
--   `.claude/skills/pr-commenter/SKILL.md`
--   `.claude/skills/confluence-publisher/SKILL.md`
--   `.claude/skills/test-results-recorder/SKILL.md`
+-   `.claude/skills/jira-story-gateway/SKILL.md`
+-   `.claude/skills/safe-file-writer/SKILL.md`
+-   `.claude/skills/branch-committer/SKILL.md`
+-   `.claude/skills/pull-request-manager/SKILL.md`
+-   `.claude/skills/review-comment-poster/SKILL.md`
+-   `.claude/skills/confluence-page-publisher/SKILL.md`
+-   `.claude/skills/test-evidence-logger/SKILL.md`
 
 ## Context Flow Between Stages
 
@@ -174,7 +174,7 @@ report its result before invoking the next one.
 The scan itself needs no human trigger when it auto-fires on a zero-result Backlog Mode query (repo-only, read-only, no external action). Chat-based checkpoint that does exist: human picks which candidate(s) from the ranked list to pursue, if any. Each pick is handed off individually to Stage 0 — picking a candidate here is not itself an APPROVE for creating a Jira issue; that happens in Stage 0's own checkpoint below.
 
 ### Stage 0 — Create Story (optional)
-Chat-based, after a Mode 4 dedup check: if a match is found, human decides to use the existing issue (skip creation) or explicitly proceed with creating a new one anyway; if no match, human reviews the create draft — APPROVE → jira-agent creates exactly one new Jira Story via `jira-reader` Mode 3, then proceeds into Stage 1a Single Story Mode for it. REJECT → ask what's wrong, targeted edit to the draft, re-present (never touches Jira until APPROVEd).
+Chat-based, after a Mode 4 dedup check: if a match is found, human decides to use the existing issue (skip creation) or explicitly proceed with creating a new one anyway; if no match, human reviews the create draft — APPROVE → story-fetcher creates exactly one new Jira Story via `jira-story-gateway` Mode 3, then proceeds into Stage 1a Single Story Mode for it. REJECT → ask what's wrong, targeted edit to the draft, re-present (never touches Jira until APPROVEd).
 
 ### After Requirements Subagent (Stage 1b-3)
 Chat-based, no PR: APPROVE → proceed to Planner Subagent. REJECT → revise requirements-{{STORY_ID}}.md, re-present.
@@ -211,8 +211,8 @@ Human runs tests locally, reports "TESTING COMPLETE. Results: X passed, Y failed
 If the whole session dies rather than just one stage failing (token limit hit, network drop, session closed by accident), do not try to reconstruct context from memory. Instead:
 
 1.  Open a new Claude Code session
-2.  Run `/resume-pipeline EPMEDUAI-{{NUMBER}}`, which reads docs/{{STORY_ID}}/resume-context.md — kept up to date automatically by the `log-pipeline-stage.js` PostToolUse hook after every approved stage, always reflecting the last approved stage and exactly what to do next
-3.  That command invokes the "Next Action" agent it names via the Task tool directly — no orchestrator involved. See `.claude/hooks/log-pipeline-stage.js` for exactly how that file is written.
+2.  Run `/resume-story EPMEDUAI-{{NUMBER}}`, which reads docs/{{STORY_ID}}/resume-context.md — kept up to date automatically by the `record-stage-progress.js` PostToolUse hook after every approved stage, always reflecting the last approved stage and exactly what to do next
+3.  That command invokes the "Next Action" agent it names via the Task tool directly — no orchestrator involved. See `.claude/hooks/record-stage-progress.js` for exactly how that file is written.
 
 ## Rules
 
@@ -222,7 +222,7 @@ running the pipeline; it only Task-invokes the stage agents that do.
 
 ## Hooks
 
-Real hooks configured in `.claude/settings.json` (`.claude/hooks/check-prereqs.js`, `.claude/hooks/log-pipeline-stage.js`). This session does not apply on_start/on_complete itself — each delegated stage agent/subagent applies its own (automatically for the three documentation subagents via the hook scripts; explicitly via `file-writer` for the rest), so docs/{{STORY_ID}}/pipeline-log.md ends up with one row per stage regardless of which agent ran it.
+Real hooks configured in `.claude/settings.json` (`.claude/hooks/guard-stage-prerequisites.js`, `.claude/hooks/record-stage-progress.js`). This session does not apply on_start/on_complete itself — each delegated stage agent/subagent applies its own (automatically for the three documentation subagents via the hook scripts; explicitly via `safe-file-writer` for the rest), so docs/{{STORY_ID}}/pipeline-log.md ends up with one row per stage regardless of which agent ran it.
 
 ## Configuration Reference
 

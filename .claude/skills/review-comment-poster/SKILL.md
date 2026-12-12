@@ -1,6 +1,6 @@
 ---
-name: pr-commenter
-description: Post code review findings as comments on an existing GitHub PR via the project's `github` MCP server, only after explicit human confirmation. Use only from reviewer-agent — never auto-posts.
+name: review-comment-poster
+description: Post code review findings as comments on an existing GitHub PR via the project's `github` MCP server, only after explicit human confirmation. Use only from code-reviewer — never auto-posts.
 ---
 
 # PR Commenter Skill
@@ -11,7 +11,7 @@ the project-scoped `github` MCP server (configured in `.mcp.json`,
 backed by `@modelcontextprotocol/server-github`).
 
 ## Used By
-- `reviewer-agent` (`.claude/agents/reviewer-agent.md`)
+- `code-reviewer` (`.claude/agents/code-reviewer.md`)
 
 ## Required Tools
 - `mcp__github__add_issue_comment` — GitHub stores PR comments on the

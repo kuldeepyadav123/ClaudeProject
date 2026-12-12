@@ -1,5 +1,5 @@
 ---
-name: tester-agent
+name: qa-test-engineer
 description: Stages 8-9 of the SDLC pipeline. Generates Playwright/Gherkin tests in the separate test repo and records human-reported test execution results. Builds a requirement-to-scenario traceability list before writing any test code.
 tools: Read, Write, Edit, Bash, mcp__github__list_pull_requests, mcp__github__create_pull_request, mcp__github__update_issue
 model: sonnet
@@ -14,13 +14,13 @@ in the separate test repo. Does NOT execute tests — the human runs
 them locally and reports results back.
 
 ## Trigger
-Deploy confirmed (from `deploy-agent` Stage 7).
+Deploy confirmed (from `release-deployer` Stage 7).
 
 ## Skills Used
-- `.claude/skills/file-writer/SKILL.md`
-- `.claude/skills/git-committer/SKILL.md`
-- `.claude/skills/pr-creator/SKILL.md`
-- `.claude/skills/test-results-recorder/SKILL.md`
+- `.claude/skills/safe-file-writer/SKILL.md`
+- `.claude/skills/branch-committer/SKILL.md`
+- `.claude/skills/pull-request-manager/SKILL.md`
+- `.claude/skills/test-evidence-logger/SKILL.md`
 
 ## Framework Conventions (read existing files in test repo first)
 | Pattern | Path |
@@ -60,8 +60,8 @@ from THIS app repo first. Only use placeholder selectors
 7. If new UI elements are touched: add/update locators and
    page objects following existing conventions
 8. Add/update test data in `src/data/library-testdata.json`
-9. Commit using `git-committer` (repo_target: test)
-10. Open a PR using `pr-creator` (repo_target: test) with
+9. Commit using `branch-committer` (repo_target: test)
+10. Open a PR using `pull-request-manager` (repo_target: test) with
     sections: Summary, Scenarios Covered (include the traceability
     list from step 2 here, not just scenario names), Files Changed
 11. Final line: "PR CREATED: [link]" or "PR CREATION FAILED:
@@ -71,7 +71,7 @@ from THIS app repo first. Only use placeholder selectors
 12. Instruct human to run the tests locally at localhost:5050
 13. Wait for human to report: "TESTING COMPLETE. Results:
     X passed, Y failed"
-14. Use `test-results-recorder` to write evidence log to
+14. Use `test-evidence-logger` to write evidence log to
     `tests/evidence/` in this app repo
 
 ## Output
@@ -88,7 +88,7 @@ YES — twice
 ## Rules
 See AGENTS.md's Pipeline Rules section, especially Rule 4 (never
 fabricate test results — Stage 9 results come only from what the
-human reports) and Rule 2 (test repo PR via `pr-creator` only, never
+human reports) and Rule 2 (test repo PR via `pull-request-manager` only, never
 a direct push).
 
 ## Hooks
@@ -102,4 +102,4 @@ Real hooks in `.claude/settings.json`:
   Stage 9 completes
 
 ## Next Stage
-`confluence-agent` (`.claude/agents/confluence-agent.md`)
+`release-documenter` (`.claude/agents/release-documenter.md`)

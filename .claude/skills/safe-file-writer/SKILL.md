@@ -1,5 +1,5 @@
 ---
-name: file-writer
+name: safe-file-writer
 description: Write or update files in the repository safely, with path-traversal and .env write protection. Use whenever a pipeline agent needs to write docs/, src/, or CHANGELOG.md content to disk.
 ---
 
@@ -9,8 +9,8 @@ description: Write or update files in the repository safely, with path-traversal
 Write or update files in the repository safely.
 
 ## Used By
-- `requirements-subagent`, `planner-subagent`, `design-subagent`,
-  `developer-agent` (all write to `docs/` or `src/` in the app repo)
+- `requirements-analyst`, `implementation-planner`, `solution-architect`,
+  `code-developer` (all write to `docs/` or `src/` in the app repo)
 
 ## Required Environment Variables
 None — operates on local filesystem

@@ -1,6 +1,6 @@
 ---
-name: confluence-publisher
-description: Create or update a Confluence page (Batch Summary or Design), scoped to the AISDLC space, one named page per story per caller, via the project's `confluence` MCP server. Use only from confluence-agent or design-subagent, and never invent page content — missing info stays [pending].
+name: confluence-page-publisher
+description: Create or update a Confluence page (Batch Summary or Design), scoped to the AISDLC space, one named page per story per caller, via the project's `confluence` MCP server. Use only from release-documenter or solution-architect, and never invent page content — missing info stays [pending].
 ---
 
 # Confluence Publisher Skill
@@ -9,14 +9,14 @@ description: Create or update a Confluence page (Batch Summary or Design), scope
 Create or update a Confluence page via the project-scoped
 `confluence` MCP server (configured in `.mcp.json`, backed by
 `@aashari/mcp-server-atlassian-confluence`) — either the Batch
-Summary page (confluence-agent) or the Design page (design-subagent).
+Summary page (release-documenter) or the Design page (solution-architect).
 The create/update mechanics (search-by-title, then update-or-create)
 are identical for both; only `page_title`/`page_content` differ.
 
 ## Used By
-- `confluence-agent` (`.claude/agents/confluence-agent.md`) — Batch
+- `release-documenter` (`.claude/agents/release-documenter.md`) — Batch
   Summary page
-- `design-subagent` (`.claude/agents/design-subagent.md`) — Design
+- `solution-architect` (`.claude/agents/solution-architect.md`) — Design
   page
 
 ## Required Tools

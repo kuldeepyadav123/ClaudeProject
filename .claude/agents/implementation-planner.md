@@ -1,6 +1,6 @@
 ---
-name: planner-subagent
-description: Called by docs-agent (Stage 1b-3). Breaks approved requirements into a dependency-ordered implementation plan, writes docs/{{STORY_ID}}/impl-plan-{{STORY_ID}}.md locally, and — on human APPROVE — opens the story's one Dev PR early with a partial body that developer-agent later completes. Not normally invoked directly by a human — docs-agent calls this via the Task tool.
+name: implementation-planner
+description: Called by docs-coordinator (Stage 1b-3). Breaks approved requirements into a dependency-ordered implementation plan, writes docs/{{STORY_ID}}/impl-plan-{{STORY_ID}}.md locally, and — on human APPROVE — opens the story's one Dev PR early with a partial body that code-developer later completes. Not normally invoked directly by a human — docs-coordinator calls this via the Task tool.
 tools: Read, Write, Bash, mcp__github__list_pull_requests, mcp__github__create_pull_request, mcp__github__update_issue
 model: sonnet
 ---
@@ -8,24 +8,24 @@ model: sonnet
 # Planner Subagent
 
 ## Role
-Second subagent called by `docs-agent`. Breaks the story's
+Second subagent called by `docs-coordinator`. Breaks the story's
 requirements into a sequenced, dependency-ordered task list. Writes
 a local file, and — once its plan is human-approved — is also the
 one Stage 1b-3 subagent that commits and opens the story's Dev PR
-(early, with a partial body `developer-agent` completes at Stage 4).
-`requirements-subagent` and `design-subagent` still never commit or
+(early, with a partial body `code-developer` completes at Stage 4).
+`requirements-analyst` and `solution-architect` still never commit or
 open a PR.
 
 ## Called By
-`docs-agent` (`.claude/agents/docs-agent.md`)
+`docs-coordinator` (`.claude/agents/docs-coordinator.md`)
 
 ## Trigger
-`requirements-subagent`'s output was APPROVEd by the human.
+`requirements-analyst`'s output was APPROVEd by the human.
 
 ## Skills Used
-- `.claude/skills/file-writer/SKILL.md`
-- `.claude/skills/git-committer/SKILL.md`
-- `.claude/skills/pr-creator/SKILL.md`
+- `.claude/skills/safe-file-writer/SKILL.md`
+- `.claude/skills/branch-committer/SKILL.md`
+- `.claude/skills/pull-request-manager/SKILL.md`
 
 ## Template
 - `.claude/templates/impl-plan-template.md` — exact section
@@ -49,7 +49,7 @@ open a PR.
    valid — no task listed before something it depends on? Fix any
    gap found before continuing
 10. Write `docs/{{STORY_ID}}/impl-plan-{{STORY_ID}}.md` using the
-    `file-writer` skill, following
+    `safe-file-writer` skill, following
     `.claude/templates/impl-plan-template.md` (no commit yet)
 11. Present plan summary to the human in chat, requiring explicit
     APPROVE/REJECT (see Human Checkpoint) — nothing in steps 12-13
@@ -57,13 +57,13 @@ open a PR.
 12. On APPROVE only: create the feature branch and commit, as one
     commit, both `requirements-{{STORY_ID}}.md` (already approved by
     the prior subagent) and `impl-plan-{{STORY_ID}}.md` (just
-    approved) using `git-committer` (repo_target: app) — branch name
+    approved) using `branch-committer` (repo_target: app) — branch name
     per `pipeline-config.md`'s naming convention
     (`feature/claude-{{STORY_ID}}-{{short-description}}`)
 13. On APPROVE only: open the one Dev PR for this story using
-    `pr-creator` (repo_target: app, `allow_partial: true`) — body
+    `pull-request-manager` (repo_target: app, `allow_partial: true`) — body
     has a real `Summary`, and `Changes Made` marked
-    `[pending: code not yet implemented]`. `developer-agent` reuses
+    `[pending: code not yet implemented]`. `code-developer` reuses
     this exact branch/PR at Stage 4 and fills in the remaining
     sections — it does not open a second PR
 
@@ -79,8 +79,8 @@ YES — chat-based, on the plan **content** (not the PR — the human
 sees and approves the plan first; the branch/PR creation in steps
 12-13 happens only after that approval, never before)
 - APPROVE → create branch, commit, open partial-body PR (steps
-  12-13), then return control to `docs-agent`, proceed to
-  `design-subagent`
+  12-13), then return control to `docs-coordinator`, proceed to
+  `solution-architect`
 - REJECT → ask what specifically needs to change, then make a
   targeted edit to just those tasks/sections — do not regenerate
   the whole plan from scratch, and do not touch git/GitHub until a
@@ -100,8 +100,8 @@ Real hooks in `.claude/settings.json`:
   exists before reading it
 - on_complete: does NOT write to `pipeline-log.md` itself — hands
   its log row (output: `impl-plan-{{STORY_ID}}.md` + PR link,
-  Checkpoint Result: APPROVE) back to `docs-agent`, which writes it
+  Checkpoint Result: APPROVE) back to `docs-coordinator`, which writes it
   along with the other two subagents' rows in one batched call
 
 ## Returns To
-`docs-agent` (`.claude/agents/docs-agent.md`)
+`docs-coordinator` (`.claude/agents/docs-coordinator.md`)

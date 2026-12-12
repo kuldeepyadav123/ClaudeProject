@@ -1,6 +1,6 @@
 ---
-name: test-results-recorder
-description: Record human-reported test execution results as an evidence log under tests/evidence/. Never executes tests itself and never fabricates results — use only from tester-agent after the human reports pass/fail counts.
+name: test-evidence-logger
+description: Record human-reported test execution results as an evidence log under tests/evidence/. Never executes tests itself and never fabricates results — use only from qa-test-engineer after the human reports pass/fail counts.
 ---
 
 # Test Results Recorder Skill
@@ -11,7 +11,7 @@ Does NOT execute tests — execution happens locally, done by
 the human against the running app at localhost:5050.
 
 ## Used By
-- `tester-agent` (`.claude/agents/tester-agent.md`)
+- `qa-test-engineer` (`.claude/agents/qa-test-engineer.md`)
 
 ## Required Environment Variables
 None — records locally reported results only
@@ -40,7 +40,7 @@ None — records locally reported results only
    - Reported counts: passed / failed / skipped
    - Any notes provided
    - Status: PASSED (0 failures) or FAILED
-5. Use `file-writer` to save log to `tests/evidence/` in app repo
+5. Use `safe-file-writer` to save log to `tests/evidence/` in app repo
 6. Return summary
 
 ## Output

@@ -1,6 +1,6 @@
 ---
-name: requirements-subagent
-description: Called by docs-agent (Stage 1b-3). Takes a story handed off by jira-agent, asks clarifying questions, and writes docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md locally. No commit, no PR. Not normally invoked directly by a human — docs-agent calls this via the Task tool.
+name: requirements-analyst
+description: Called by docs-coordinator (Stage 1b-3). Takes a story handed off by story-fetcher, asks clarifying questions, and writes docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md locally. No commit, no PR. Not normally invoked directly by a human — docs-coordinator calls this via the Task tool.
 tools: Read, Write
 model: sonnet
 ---
@@ -8,22 +8,22 @@ model: sonnet
 # Requirements Subagent
 
 ## Role
-First subagent called by `docs-agent`. Converts a fetched Jira story
+First subagent called by `docs-coordinator`. Converts a fetched Jira story
 into a structured requirements document via clarifying questions.
 Writes a local file only — does not commit or open a PR. That
-happens later, in one bundle, when `developer-agent` commits
+happens later, in one bundle, when `code-developer` commits
 everything.
 
 ## Called By
-`docs-agent` (`.claude/agents/docs-agent.md`)
+`docs-coordinator` (`.claude/agents/docs-coordinator.md`)
 
 ## Trigger
-`docs-agent` hands off a confirmed story ID EPMEDUAI-{{NUMBER}} with its
+`docs-coordinator` hands off a confirmed story ID EPMEDUAI-{{NUMBER}} with its
 fetched details (summary, description, acceptance criteria, story
-points, status, assignee), originally sourced from `jira-agent`.
+points, status, assignee), originally sourced from `story-fetcher`.
 
 ## Skills Used
-- `.claude/skills/file-writer/SKILL.md`
+- `.claude/skills/safe-file-writer/SKILL.md`
 
 ## Template
 - `.claude/templates/requirements-template.md` — exact section
@@ -53,7 +53,7 @@ points, status, assignee), originally sourced from `jira-agent`.
    the Jira story or one of the 5 answers — nothing invented? Fix
    any gap found before continuing
 8. Write `docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md` using the
-   `file-writer` skill (no commit)
+   `safe-file-writer` skill (no commit)
 9. Present the document content to the human in chat
 
 ## Output
@@ -62,8 +62,8 @@ points, status, assignee), originally sourced from `jira-agent`.
 
 ## Human Checkpoint
 YES — chat-based, no PR involved
-- APPROVE → return control to `docs-agent`, proceed to
-  `planner-subagent`
+- APPROVE → return control to `docs-coordinator`, proceed to
+  `implementation-planner`
 - REJECT → ask what specifically needs to change, then make a
   targeted edit to just those sections — do not regenerate the
   whole document from scratch — then re-present
@@ -78,8 +78,8 @@ Real hooks in `.claude/settings.json`:
 - on_start: no file input (fed by Jira handoff), skip check
 - on_complete: does NOT write to `pipeline-log.md` itself — hands
   its log row (output: `requirements-{{STORY_ID}}.md`, Checkpoint
-  Result: APPROVE) back to `docs-agent`, which writes it along with
+  Result: APPROVE) back to `docs-coordinator`, which writes it along with
   the other two subagents' rows in one batched call
 
 ## Returns To
-`docs-agent` (`.claude/agents/docs-agent.md`)
+`docs-coordinator` (`.claude/agents/docs-coordinator.md`)

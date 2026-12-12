@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PostToolUse hook (matcher: Write) — real on_complete replacement.
-// When requirements-subagent/planner-subagent/design-subagent write
+// When requirements-analyst/implementation-planner/solution-architect write
 // their docs/{{STORY_ID}}/*.md output, automatically append a row to
 // pipeline-log.md and overwrite resume-context.md, instead of relying
 // on the agent to remember to do it.
@@ -22,9 +22,9 @@ const STAGE_NAMES = {
 };
 
 const NEXT_AGENT = {
-  requirements: 'planner-subagent',
-  'impl-plan': 'design-subagent',
-  design: 'developer-agent',
+  requirements: 'implementation-planner',
+  'impl-plan': 'solution-architect',
+  design: 'code-developer',
 };
 
 const KIND_ORDER = ['requirements', 'impl-plan', 'design'];

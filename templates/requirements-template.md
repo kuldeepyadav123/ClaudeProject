@@ -5,7 +5,7 @@ description: Exact section structure Requirements Subagent must follow when writ
 
 # Requirements Template
 
-Used by: `.claude/agents/requirements-subagent.md`
+Used by: `.claude/agents/requirements-analyst.md`
 Output file: `docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md`
 
 Fill in every section below. Do not omit a section — mark it

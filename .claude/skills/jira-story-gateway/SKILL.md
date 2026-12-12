@@ -1,6 +1,6 @@
 ---
-name: jira-reader
-description: Fetch a single story, query the backlog, search by title (dedup check), or (Mode 3 only, human-approved) create a new Story issue via the project's `jira` MCP server. GET-only except Mode 3's narrow create exception — never updates/transitions/deletes issues. Use when jira-agent needs to browse the EPMEDUAI backlog, fetch one story's details, check whether a similar story already exists, or create a new story from an approved gap/enhancement draft.
+name: jira-story-gateway
+description: Fetch a single story, query the backlog, search by title (dedup check), or (Mode 3 only, human-approved) create a new Story issue via the project's `jira` MCP server. GET-only except Mode 3's narrow create exception — never updates/transitions/deletes issues. Use when story-fetcher needs to browse the EPMEDUAI backlog, fetch one story's details, check whether a similar story already exists, or create a new story from an approved gap/enhancement draft.
 ---
 
 # Jira Reader Skill
@@ -13,7 +13,7 @@ exception to read-only: creating a new Story issue, and only from a
 human-approved draft (see Rule 1, AGENTS.md's Pipeline Rules section).
 
 ## Used By
-- `jira-agent` (`.claude/agents/jira-agent.md`) — the only agent
+- `story-fetcher` (`.claude/agents/story-fetcher.md`) — the only agent
   permitted to invoke this skill
 
 ## Required Tools
@@ -73,7 +73,7 @@ Steps:
 4. This mode is READ-ONLY — never creates or modifies issues
 
 ### Mode 4 — Search by Title (dedup check before drafting/creating)
-Input: a candidate title (e.g. from `gap-scanner-agent` or a human's
+Input: a candidate title (e.g. from `gap-finder` or a human's
 Stage 0 description)
 Steps:
 1. Call `mcp__jira__jira_get` with
@@ -91,7 +91,7 @@ Steps:
 
 ### Mode 3 — Create Story (the one write exception, human-approved only)
 Input: human-approved title, description, acceptance_criteria (from
-jira-agent's optional Stage 0 — never invoke this mode without a
+story-fetcher's optional Stage 0 — never invoke this mode without a
 prior explicit human APPROVE of this exact content, per Rule 6)
 Steps:
 1. Build the request body — `description` MUST be Atlassian Document

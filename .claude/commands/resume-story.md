@@ -14,4 +14,4 @@ completed and approved.
 
 If `docs/$ARGUMENTS/resume-context.md` does not exist, tell the human
 this story has no saved resume point and offer to start it fresh with
-`/run-pipeline $ARGUMENTS` instead.
+`/deliver-story $ARGUMENTS` instead.

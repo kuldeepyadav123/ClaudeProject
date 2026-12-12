@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/check-prereqs.js"
+            "command": "node .claude/hooks/guard-stage-prerequisites.js"
           }
         ]
       }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/log-pipeline-stage.js"
+            "command": "node .claude/hooks/record-stage-progress.js"
           }
         ]
       }

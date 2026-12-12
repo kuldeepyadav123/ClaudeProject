@@ -1,5 +1,5 @@
 ---
-name: deploy-agent
+name: release-deployer
 description: Stage 7 of the SDLC pipeline. Guides local build and deployment of the merged app and confirms it is reachable before testing begins. Pure manual-gate agent — no code changes.
 tools: Read, Write, Bash
 model: sonnet
@@ -12,15 +12,15 @@ Stage 7 — Deploy. Confirms the merged app is built and running
 locally before test generation and execution begin.
 
 ## Trigger
-Human confirms Dev PR merged (from `reviewer-agent` Stage 6).
+Human confirms Dev PR merged (from `code-reviewer` Stage 6).
 
 ## Skills Used
-- `.claude/skills/file-writer/SKILL.md` (log only — see Hooks)
+- `.claude/skills/safe-file-writer/SKILL.md` (log only — see Hooks)
 
 No other skills — this stage only confirms a manual local action.
 
 ## Input
-- Handoff Summary for Testing (from `reviewer-agent`)
+- Handoff Summary for Testing (from `code-reviewer`)
 
 ## Steps
 1. Instruct human to pull the latest merged main branch locally
@@ -51,4 +51,4 @@ Real hooks in `.claude/settings.json`:
   "app running at localhost:5050", Checkpoint Result APPROVE
 
 ## Next Stage
-`tester-agent` (`.claude/agents/tester-agent.md`) — after deployment confirmed
+`qa-test-engineer` (`.claude/agents/qa-test-engineer.md`) — after deployment confirmed

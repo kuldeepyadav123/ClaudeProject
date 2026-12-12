@@ -1,5 +1,5 @@
 ---
-name: confluence-agent
+name: release-documenter
 description: Stage 10 of the SDLC pipeline. Publishes a Confluence Batch Summary page for the story and updates CHANGELOG.md. Never invents facts — marks missing info [pending]. Last stage of the pipeline.
 tools: Read, Write, Bash, mcp__confluence__conf_get, mcp__confluence__conf_post, mcp__confluence__conf_put
 model: sonnet
@@ -12,12 +12,12 @@ Stage 10 — Documentation. Consolidates artifacts from all
 prior stages into a Batch Summary page in Confluence.
 
 ## Trigger
-Human reports test execution results (from `tester-agent` Stage 9).
+Human reports test execution results (from `qa-test-engineer` Stage 9).
 
 ## Skills Used
-- `.claude/skills/confluence-publisher/SKILL.md`
-- `.claude/skills/file-writer/SKILL.md`
-- `.claude/skills/git-committer/SKILL.md`
+- `.claude/skills/confluence-page-publisher/SKILL.md`
+- `.claude/skills/safe-file-writer/SKILL.md`
+- `.claude/skills/branch-committer/SKILL.md`
 
 ## Input
 - `docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md`,
@@ -40,20 +40,20 @@ Human reports test execution results (from `tester-agent` Stage 9).
 3. Compile page content:
    - Story Overview — from `docs/{{STORY_ID}}/requirements-{{STORY_ID}}.md`
    - Design Doc Link — the Confluence Design page URL published by
-     `design-subagent` (Stage 1b-3); fall back to the local
+     `solution-architect` (Stage 1b-3); fall back to the local
      `docs/{{STORY_ID}}/design-{{STORY_ID}}.md` file/PR reference
      only if that page link is genuinely unavailable (mark
      `[pending]` rather than guessing a URL)
    - Code Changes Summary — from Dev PR
-   - Code Review Findings — from `reviewer-agent`'s posted comments
+   - Code Review Findings — from `code-reviewer`'s posted comments
    - QA Results — from human-reported test execution counts
-   - Build/Deploy Outcome — from `deploy-agent` confirmation
+   - Build/Deploy Outcome — from `release-deployer` confirmation
    - PR References — Dev PR link + test repo PR link
-4. Use `confluence-publisher` to create or update the page
+4. Use `confluence-page-publisher` to create or update the page
 5. Update `CHANGELOG.md` with entry: story ID, date, Dev PR link,
    test PR link, Confluence page link
-6. Use `file-writer` to update `CHANGELOG.md`
-7. Use `git-committer` to commit `CHANGELOG.md` (repo_target: app)
+6. Use `safe-file-writer` to update `CHANGELOG.md`
+7. Use `branch-committer` to commit `CHANGELOG.md` (repo_target: app)
 8. Final line: "PAGE CREATED" + link, or "PAGE CREATION FAILED"
    + reason
 
@@ -68,7 +68,7 @@ YES — confirm output type/content before publishing.
 See AGENTS.md's Pipeline Rules section, especially Rule 3 (Confluence
 scope — this agent owns exactly one named page, the Batch Summary,
 in space AISDLC; the separate Design page belongs to
-`design-subagent` — never edit that page from here) and Rule 4
+`solution-architect` — never edit that page from here) and Rule 4
 (never invent facts — mark genuinely missing info [pending]).
 
 ## Hooks

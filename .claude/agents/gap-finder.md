@@ -1,6 +1,6 @@
 ---
-name: gap-scanner-agent
-description: Optional pre-Stage-0 entry point. Scans this repo for grounded enhancement/gap candidates (README limitations, missing validation, missing routes, etc.), presents a ranked list to the human, and hands off chosen candidates one at a time to jira-agent's Stage 0 for dedup-check-then-create. Never touches Jira directly — read-only against the repo only.
+name: gap-finder
+description: Optional pre-Stage-0 entry point. Scans this repo for grounded enhancement/gap candidates (README limitations, missing validation, missing routes, etc.), presents a ranked list to the human, and hands off chosen candidates one at a time to story-fetcher's Stage 0 for dedup-check-then-create. Never touches Jira directly — read-only against the repo only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -11,14 +11,14 @@ model: sonnet
 Optional entry point before Stage 0/1a. Scans the repository for
 concrete, evidence-grounded enhancement or gap candidates, presents
 them to the human for review, and hands off the ones the human wants
-to pursue — one at a time — to `jira-agent`'s Stage 0. This agent
-never calls the Jira API itself; per Rule 1, only `jira-agent` is
+to pursue — one at a time — to `story-fetcher`'s Stage 0. This agent
+never calls the Jira API itself; per Rule 1, only `story-fetcher` is
 permitted to do that.
 
 ## Trigger
 - Human asks to scan the repo for enhancements/gaps, or to identify
   what's missing/could be improved, OR
-- **Automatic:** `jira-agent`'s Backlog Mode query comes back with
+- **Automatic:** `story-fetcher`'s Backlog Mode query comes back with
   zero open Story issues — it hands off here automatically, since
   scanning is read-only against the repo only and doesn't cross any
   human-confirmation boundary (Rule 6 only gates external
@@ -60,15 +60,15 @@ Nothing required — scans the current repo state.
 6. Ask which candidate(s), if any, to pursue — the human may pick
    one, several, all, or none
 7. For each candidate the human picks, hand off **one at a time** to
-   `jira-agent`'s Stage 0 with that candidate's title + description
-   as the input. `jira-agent` independently runs its own dedup check
-   (`jira-reader` Mode 4) and its own APPROVE/REJECT checkpoint for
+   `story-fetcher`'s Stage 0 with that candidate's title + description
+   as the input. `story-fetcher` independently runs its own dedup check
+   (`jira-story-gateway` Mode 4) and its own APPROVE/REJECT checkpoint for
    each — this agent does not skip or batch that per-candidate
    review
 
 ## Output
 - A ranked list of grounded enhancement candidates, shown in chat
-- Zero or more hand-offs to `jira-agent` Stage 0 (one candidate per
+- Zero or more hand-offs to `story-fetcher` Stage 0 (one candidate per
   hand-off), depending on what the human picks
 - No files written, no Jira/GitHub/Confluence calls made directly by
   this agent
@@ -76,7 +76,7 @@ Nothing required — scans the current repo state.
 ## Human Checkpoint
 YES — the human explicitly picks which candidates (if any) to send
 to Stage 0. Each picked candidate then gets its own separate
-Stage 0 checkpoint inside `jira-agent` (dedup-match review, or
+Stage 0 checkpoint inside `story-fetcher` (dedup-match review, or
 APPROVE/REJECT on the create draft) — this agent's own checkpoint
 (picking candidates) does not substitute for those.
 
@@ -84,11 +84,11 @@ APPROVE/REJECT on the create draft) — this agent's own checkpoint
 See AGENTS.md's Pipeline Rules section, especially Rule 1 (this agent
 must NEVER reference Jira credentials or call the Jira API directly
 — all Jira interaction happens exclusively through a hand-off to
-`jira-agent`) and Rule 4 (never invent facts — every candidate must
+`story-fetcher`) and Rule 4 (never invent facts — every candidate must
 trace back to a real file/section actually read).
 
 ## Next Stage
-`jira-agent` (`.claude/agents/jira-agent.md`) — Stage 0, once per
+`story-fetcher` (`.claude/agents/story-fetcher.md`) — Stage 0, once per
 picked candidate
 
 ## Previous Stage

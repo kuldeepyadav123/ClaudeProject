@@ -5,7 +5,7 @@ description: Exact section structure Planner Subagent must follow when writing d
 
 # Implementation Plan Template
 
-Used by: `.claude/agents/planner-subagent.md`
+Used by: `.claude/agents/implementation-planner.md`
 Output file: `docs/{{STORY_ID}}/impl-plan-{{STORY_ID}}.md`
 
 Fill in every section below. Task IDs must be stable (T1, T2, ...)

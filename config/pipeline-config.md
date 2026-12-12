@@ -39,16 +39,16 @@ inline per agent.
   - assignee
 - Minimum clarifying questions to ask human: 3
 - Optional Stage 0 (Gap/Enhancement → Story): the one narrow Jira
-  write exception, human-approved create-only via `jira-reader`
+  write exception, human-approved create-only via `jira-story-gateway`
   Mode 3 — never required, existing Stage 1a entry points are
   unaffected (see Rule 1, AGENTS.md's Pipeline Rules section)
-- Stage 0 always runs a dedup check first, via `jira-reader` Mode 4
+- Stage 0 always runs a dedup check first, via `jira-story-gateway` Mode 4
   (exact/near-exact title phrase match) — an existing match is
   presented instead of drafting a duplicate Story
-- Optional Gap Scanner (before Stage 0): `gap-scanner-agent` scans
+- Optional Gap Scanner (before Stage 0): `gap-finder` scans
   this repo for grounded enhancement candidates and hands picked
   ones to Stage 0 one at a time — it never calls the Jira API itself
-  (Rule 1 — only `jira-agent` may)
+  (Rule 1 — only `story-fetcher` may)
 - Gap Scanner auto-triggers whenever Stage 1a's Backlog Mode query
   returns zero open Story issues — no explicit human request needed
   for the scan itself (read-only, repo-only); the human still picks
@@ -75,12 +75,12 @@ inline per agent.
 - Planner Subagent is the one exception: on human APPROVE of the
   plan, it commits the already-approved requirements + plan docs and
   opens the story's one Dev PR early, with a **partial** body
-  (`allow_partial: true` on `pr-creator`) — real Summary, other
+  (`allow_partial: true` on `pull-request-manager`) — real Summary, other
   sections marked `[pending: code not yet implemented]`.
 - Developer Agent (Stage 4) reuses that same branch/PR — it never
-  opens a second PR — and calls `pr-creator` with `action: "update"`
+  opens a second PR — and calls `pull-request-manager` with `action: "update"`
   to fill in the remaining sections once code exists. If Planner was
-  skipped for a run, `pr-creator`'s create-or-return-existing check
+  skipped for a run, `pull-request-manager`'s create-or-return-existing check
   transparently creates the PR fresh at Stage 4 instead.
 - App repo Dev PR title: [{{STORY_ID}}] {{story-title}}
 - Test repo PR title: [{{STORY_ID}}] Test automation — {{story-title}}
@@ -107,7 +107,7 @@ inline per agent.
 
 ## Confluence Page Configuration
 - Space key: AISDLC (both page types below, no exceptions)
-- Batch Summary page (owned by `confluence-agent`, Stage 10):
+- Batch Summary page (owned by `release-documenter`, Stage 10):
   - Page title format: {{STORY_ID}} - {{story-title}} - Batch Summary
   - Sections in order:
     1. Story Overview
@@ -117,7 +117,7 @@ inline per agent.
     5. QA Results (from human-reported test execution)
     6. Build/Deploy Outcome
     7. PR References (app repo + test repo)
-- Design page (owned by `design-subagent`, Stage 1b-3, on human
+- Design page (owned by `solution-architect`, Stage 1b-3, on human
   APPROVE of the design doc):
   - Page title format: {{STORY_ID}} - {{story-title}} - Design
   - Content: the approved `design-{{STORY_ID}}.md` content in full

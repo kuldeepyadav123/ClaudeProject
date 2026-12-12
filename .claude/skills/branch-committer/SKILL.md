@@ -1,5 +1,5 @@
 ---
-name: git-committer
+name: branch-committer
 description: Stage, commit, and push files to a feature branch in either the app repo or the test repo, with .env staging protection. Use whenever a pipeline agent needs to commit generated docs, code, or test files.
 ---
 
@@ -10,9 +10,9 @@ Stage, commit, and push files to a feature branch in either
 the app repo or the test repo.
 
 ## Used By
-- `developer-agent` (app repo — docs + code bundle)
-- `tester-agent` (test repo)
-- `confluence-agent` (app repo — `CHANGELOG.md`)
+- `code-developer` (app repo — docs + code bundle)
+- `qa-test-engineer` (test repo)
+- `release-documenter` (app repo — `CHANGELOG.md`)
 
 ## Required Environment Variables
 - `GITHUB_TOKEN`: for authentication
