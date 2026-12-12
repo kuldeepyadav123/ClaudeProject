@@ -131,7 +131,7 @@ npm install
 npm run build      # tsc for backend (tsconfig.json) + frontend (tsconfig.client.json)
 npm start           # node dist/server.js
 npm run dev         # build then start
-npm run build:artifact  # packages a deployable zip into artifacts/ (see BUILD.md)
+npm run build:artifact  # packages a deployable .tar.gz into artifacts/ (see BUILD.md)
 npm run deploy:local    # extracts latest artifact into deploy/ and runs it (see BUILD.md)
 ```
 

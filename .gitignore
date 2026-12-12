@@ -1,2 +1,15 @@
 settings.local.json
 .claude/settings.local.json
+
+# Secrets
+.env
+
+# Dependencies and build output
+node_modules/
+dist/
+public/app.js
+
+# Runtime data and deploy output
+data/
+artifacts/
+deploy/

@@ -22,7 +22,11 @@ inline per agent.
 
 ## Repositories
 - App repo (development): env var `GITHUB_REPO_NAME`
+  (`kuldeepyadav123/ClaudeProject`), this working directory
 - Test repo (Playwright/Gherkin automation): env var `GITHUB_TEST_REPO_NAME`
+  (`kuldeepyadav123/ClaudeProject-tests`), cloned locally as a sibling
+  folder: `../ClaudeProject-tests` — `qa-test-engineer` writes and
+  commits test files there
 - Application under test runs locally at: http://localhost:5050
 
 ## Jira Configuration

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Library</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Smart Library</h1>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="books" data-testid="tab-books" role="tab">Books</button>
+      <button class="tab" data-tab="members" data-testid="tab-members" role="tab">Members</button>
+      <button class="tab" data-tab="loans" data-testid="tab-loans" role="tab">Loans</button>
+      <button class="tab" data-tab="overdue" data-testid="tab-overdue" role="tab">Overdue</button>
+    </nav>
+  </header>
+
+  <div id="message" class="message" data-testid="message" role="status" hidden></div>
+
+  <main>
+    <section id="panel-books" class="panel" data-testid="panel-books">
+      <h2>Books</h2>
+      <form id="book-form" data-testid="book-form" class="form">
+        <input id="book-title" name="title" data-testid="book-title" placeholder="Title" required>
+        <input id="book-author" name="author" data-testid="book-author" placeholder="Author" required>
+        <input id="book-isbn" name="isbn" data-testid="book-isbn" placeholder="ISBN" required>
+        <button type="submit" data-testid="book-submit">Add book</button>
+      </form>
+      <table data-testid="books-table">
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Status</th></tr></thead>
+        <tbody id="books-body"></tbody>
+      </table>
+      <div class="pager">
+        <button id="books-prev" data-testid="books-prev">Previous</button>
+        <span id="books-page" data-testid="books-page"></span>
+        <button id="books-next" data-testid="books-next">Next</button>
+      </div>
+    </section>
+
+    <section id="panel-members" class="panel" data-testid="panel-members" hidden>
+      <h2>Members</h2>
+      <form id="member-form" data-testid="member-form" class="form">
+        <input id="member-name" name="name" data-testid="member-name" placeholder="Name" required>
+        <input id="member-email" name="email" data-testid="member-email" placeholder="Email" required>
+        <button type="submit" data-testid="member-submit">Add member</button>
+      </form>
+      <form id="member-search-form" data-testid="member-search-form" class="form">
+        <input id="member-search" name="q" data-testid="member-search" placeholder="Search by name or email">
+        <button type="submit" data-testid="member-search-submit">Search</button>
+        <button type="button" id="member-search-clear" data-testid="member-search-clear">Clear</button>
+      </form>
+      <table data-testid="members-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead>
+        <tbody id="members-body"></tbody>
+      </table>
+      <div class="pager">
+        <button id="members-prev" data-testid="members-prev">Previous</button>
+        <span id="members-page" data-testid="members-page"></span>
+        <button id="members-next" data-testid="members-next">Next</button>
+      </div>
+    </section>
+
+    <section id="panel-loans" class="panel" data-testid="panel-loans" hidden>
+      <h2>Active loans</h2>
+      <form id="loan-form" data-testid="loan-form" class="form">
+        <input id="loan-book-id" name="book_id" data-testid="loan-book-id" type="number" min="1" placeholder="Book ID" required>
+        <input id="loan-member-id" name="member_id" data-testid="loan-member-id" type="number" min="1" placeholder="Member ID" required>
+        <button type="submit" data-testid="loan-submit">Issue loan</button>
+      </form>
+      <table data-testid="loans-table">
+        <thead><tr><th>Loan</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th></th></tr></thead>
+        <tbody id="loans-body"></tbody>
+      </table>
+    </section>
+
+    <section id="panel-overdue" class="panel" data-testid="panel-overdue" hidden>
+      <h2>Overdue loans</h2>
+      <table data-testid="overdue-table">
+        <thead><tr><th>Loan</th><th>Book</th><th>Member</th><th>Due</th><th>Days overdue</th><th>Fine</th><th>Fine status</th><th></th></tr></thead>
+        <tbody id="overdue-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
