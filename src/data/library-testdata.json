@@ -1,0 +1,13 @@
+{
+  "book": {
+    "title": "The Pragmatic Programmer",
+    "author": "Andrew Hunt",
+    "isbn": "9780135957059"
+  },
+  "member": {
+    "name": "Anita Desai",
+    "email": "anita@example.com"
+  },
+  "invalidEmails": ["not-an-email", "missing@tld", "two@@example.com"],
+  "loanPeriodDays": 14
+}

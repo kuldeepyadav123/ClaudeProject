@@ -1,0 +1,18 @@
+{
+  "name": "claudeproject-tests",
+  "version": "1.0.0",
+  "description": "Playwright + Gherkin UI tests for the Smart Library app (ClaudeProject).",
+  "private": true,
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:headed": "bddgen && playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.10.2",
+    "playwright-bdd": "8.0.1",
+    "typescript": "5.7.2"
+  }
+}
