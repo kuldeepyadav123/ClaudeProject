@@ -165,7 +165,7 @@ just points back to this section by number.
 - No agent other than `story-fetcher` may be granted the `mcp__jira__*`
   tools or attempt to reach Jira directly
 - Stage 0 (create) is optional and additive — the existing Stage 1a
-  entry points (`/deliver-story`, `/deliver-story AISDLC-{{NUMBER}}`)
+  entry points (`/deliver-story`, `/deliver-story EPMEDUAI-{{NUMBER}}`)
   are unchanged and do not require it
 
 ### 2. GitHub — Scoped Write Access
