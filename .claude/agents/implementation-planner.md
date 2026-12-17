@@ -103,7 +103,7 @@ and say exactly which step did not happen.
   subsequent APPROVE — then re-present
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 7 (scope
+See `.claude/rules/pipeline-rules.md`, especially Rule 7 (scope
 discipline — only plan what `requirements-{{STORY_ID}}.md` actually
 asks for) and Rule 2 (this subagent is the one narrow exception to
 "Requirements/Design subagents never commit or open a PR" — it may,

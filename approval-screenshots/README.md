@@ -1,6 +1,6 @@
 # Approval Screenshots
 
-Automatic screenshot evidence of human checkpoints (AGENTS.md Pipeline Rule 6).
+Automatic screenshot evidence of human checkpoints (Pipeline Rule 6, `.claude/rules/pipeline-rules.md`).
 
 ## How it works
 

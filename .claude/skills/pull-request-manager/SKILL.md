@@ -23,7 +23,7 @@ repo via the project-scoped `github-mcp` MCP server (configured in
   `update_issue` with the PR's number as `issue_number` is the
   correct tool — there is no separate `update_pull_request` tool)
 - **Never call** `mcp__github-mcp__merge_pull_request` — merging is
-  always a manual human action (Rule 2, AGENTS.md's Pipeline Rules section); this
+  always a manual human action (Rule 2, `.claude/rules/pipeline-rules.md`); this
   skill only ever creates or updates PRs, never merges them
 
 ## Required Environment Variables (read by the `github-mcp` MCP server itself)

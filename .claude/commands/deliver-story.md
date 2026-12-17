@@ -234,7 +234,7 @@ If the whole session dies rather than just one stage failing (token limit hit, n
 
 ## Rules
 
-See `AGENTS.md`'s Pipeline Rules section — applies to every stage. This
+See `.claude/rules/pipeline-rules.md` — applies to every stage. This
 session never calls Jira/GitHub/Confluence directly itself while
 running the pipeline; it only Task-invokes the stage agents that do.
 
@@ -246,4 +246,4 @@ Real hooks configured in `.claude/settings.json` (`.claude/hooks/guard-stage-pre
 
 -   Pipeline config: `.claude/config/pipeline-config.md`
 -   Environment variables: `.env.example`
--   Global rules: `AGENTS.md`
+-   Global rules: `.claude/rules/pipeline-rules.md` (app conventions: `AGENTS.md`)

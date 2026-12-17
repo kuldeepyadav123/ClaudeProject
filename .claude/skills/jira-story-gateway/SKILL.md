@@ -10,7 +10,7 @@ Fetch a single story or query the backlog from Jira via the
 project-scoped `jira-mcp` server (configured in `.mcp.json`, backed
 by `mcp-atlassian`). Mode 3 is the one narrow
 exception to read-only: creating a new Story issue, and only from a
-human-approved draft (see Rule 1, AGENTS.md's Pipeline Rules section).
+human-approved draft (see Rule 1, `.claude/rules/pipeline-rules.md`).
 
 ## Used By
 - `story-fetcher` (`.claude/agents/story-fetcher.md`) — the only agent
@@ -25,8 +25,8 @@ The project's MCP server is `jira-mcp` (`mcp-atlassian`, see
   exact human-approved content (the server converts markdown to ADF)
 - **Never call** any other `mcp__jira-mcp__*` tool (update, transition,
   comment, delete, etc.) — this skill is only ever allowed the three
-  above. Anything else would violate Rule 1 (AGENTS.md's Pipeline
-  Rules section) regardless of what the caller intended.
+  above. Anything else would violate Rule 1
+  (`.claude/rules/pipeline-rules.md`) regardless of what the caller intended.
 
 ## Pre-flight Checks
 The `jira-mcp` server holds its Jira URL and credentials itself

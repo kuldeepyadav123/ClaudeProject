@@ -15,7 +15,7 @@ internal stage/subagent.
 
 ## Rules
 Every agent/subagent follows the shared, numbered guardrail set in
-AGENTS.md's Pipeline Rules section:
+`.claude/rules/pipeline-rules.md`:
 Jira read-only, GitHub/Confluence write boundaries, data integrity,
 security, checkpoints, scope discipline — instead of repeating rules
 inline per agent.
@@ -48,7 +48,7 @@ inline per agent.
 - Optional Stage 0 (Gap/Enhancement → Story): the one narrow Jira
   write exception, human-approved create-only via `jira-story-gateway`
   Mode 3 — never required, existing Stage 1a entry points are
-  unaffected (see Rule 1, AGENTS.md's Pipeline Rules section)
+  unaffected (see Rule 1, `.claude/rules/pipeline-rules.md`)
 - Stage 0 always runs a dedup check first, via `jira-story-gateway` Mode 4
   (exact/near-exact title phrase match) — an existing match is
   presented instead of drafting a duplicate Story

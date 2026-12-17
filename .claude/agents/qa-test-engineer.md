@@ -91,7 +91,7 @@ YES — twice
 - After Stage 9: wait for reported pass/fail results
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 4 (never
+See `.claude/rules/pipeline-rules.md`, especially Rule 4 (never
 fabricate test results — Stage 9 results come only from what the
 human reports) and Rule 2 (test repo PR via `pull-request-manager` only, never
 a direct push).

@@ -66,7 +66,7 @@ YES — twice
 - After Stage 6: human merges, confirms, proceed to Stage 7
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 6 (never post
+See `.claude/rules/pipeline-rules.md`, especially Rule 6 (never post
 PR comments without explicit human confirmation shown first) and
 Rule 2 (no agent merges a PR — that's always a manual human action).
 

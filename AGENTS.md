@@ -8,13 +8,13 @@ this file, not those.
 > a separate, hand-maintained Copilot instructions file describing an
 > Agentic SDLC pipeline that a fleet of Claude/Copilot agents run
 > against Jira story `AISDLC-{{NUMBER}}` (see `.claude/agents/`,
-> the Pipeline Rules section below, and `.claude/config/pipeline-config.md`
+> `.claude/rules/pipeline-rules.md`, and `.claude/config/pipeline-config.md`
 > for the authoritative pipeline definition). That file is intentionally
 > left untouched here — this `AGENTS.md` instead covers the underlying
 > **application** (the Smart Library Management System itself) that the
 > pipeline builds. If you're an agent asked to run a pipeline stage
 > (Jira lookup, requirements, planning, design, dev, review, deploy,
-> test, docs), read the Pipeline Rules section below and
+> test, docs), read `.claude/rules/pipeline-rules.md` and
 > `.claude/commands/deliver-story.md` first — those rules govern
 > pipeline behavior and take precedence over general app conventions
 > below when the two overlap.
@@ -31,40 +31,13 @@ frontend (no framework, no bundler). Single Express server on port
 
 ## Project Structure
 
-```
-├── src/                       # TypeScript source (compiled, not run directly)
-│   ├── server.ts              # Express entry point, port 5050
-│   ├── validators.ts          # calculateDueDate, calculateFine, isDuplicateIsbn, email validation
-│   ├── db/
-│   │   └── database.ts        # Schema creation + additive/idempotent migrations (node:sqlite)
-│   ├── routes/
-│   │   ├── books.ts           # GET/POST /api/books (paginated, unique-ISBN enforced)
-│   │   ├── members.ts         # GET/POST /api/members, GET /api/members/search (paginated)
-│   │   └── loans.ts           # GET /api/loans, GET /api/loans/overdue, POST issue/return/pay-fine/waive-fine
-│   ├── utils/
-│   │   └── pagination.ts      # parsePagination(rawPage, rawPageSize) — shared by books.ts + members.ts
-│   └── client/
-│       └── app.ts             # Vanilla TS frontend logic (compiled to public/app.js)
-├── tests/                      # node:test integration tests (see Testing below)
-│   ├── helpers/build-test-app.ts   # spins up an isolated Express+SQLite instance per test file
-│   ├── *.test.ts
-│   └── evidence/               # human-reported pipeline test-run logs (not app-level test output)
-├── public/                    # Static assets served by Express (index.html, style.css, app.js)
-├── docs/{{STORY_ID}}/          # Per-story pipeline artifacts (requirements/plan/design/logs)
-├── data/                      # SQLite database file (gitignored)
-├── dist/                      # tsc output for src/ and tests/ (gitignored)
-├── .claude/, .github/          # Agentic SDLC pipeline definitions — see note above
-├── build.js, deploy-local.js  # Local build-artifact + deploy scripts (see BUILD.md)
-├── tsconfig.json               # Backend TS config
-├── tsconfig.client.json        # Frontend TS config
-└── tsconfig.tests.json         # Test TS config (separate rootDir from src build)
-```
+Source is in `src/` (compiled to `dist/`), tests in `tests/`, static assets in `public/`. `tests/evidence/` holds human-reported pipeline test-run logs, not app-level test output.
 
 ## Database Schema
 
 Three tables only — **never introduce a fourth table or invent
 columns/endpoints beyond what's below** (this constraint is enforced
-pipeline-wide, see Pipeline Rules Rule 4 below):
+pipeline-wide, see Rule 4 in `.claude/rules/pipeline-rules.md`):
 
 - **books** — `id`, `title`, `author`, `isbn` (unique index,
   `idx_books_isbn_unique`, created only if no duplicates already
@@ -126,120 +99,18 @@ pattern for new endpoints.
 
 ## Build & Deploy
 
-```bash
-npm install
-npm run build      # tsc for backend (tsconfig.json) + frontend (tsconfig.client.json)
-npm start           # node dist/server.js
-npm run dev         # build then start
-npm run build:artifact  # packages a deployable .tar.gz into artifacts/ (see BUILD.md)
-npm run deploy:local    # extracts latest artifact into deploy/ and runs it (see BUILD.md)
-```
+Standard scripts are in `package.json` (`build`, `start`, `dev`, `build:artifact`, `deploy:local`).
 
 See `BUILD.md` for the full build/deploy pipeline, including how
 database persistence works across redeployments.
 
 ## Pipeline Rules
 
-Every agent and subagent in the Agentic SDLC pipeline (`.claude/agents/`,
-`.claude/skills/`) follows these numbered rules. They live here —
-not in a separate rules file — so a guardrail only ever needs to
-change in one place, and every agent/skill's own `## Rules` section
-just points back to this section by number.
-
-### 1. Jira — Read-Only, One Narrow Create Exception
-- Only `story-fetcher` may call the project's `jira-mcp` MCP server
-  (`.mcp.json`, backed by `mcp-atlassian`), and only via the
-  `jira-story-gateway` skill
-- `jira-story-gateway` is read-only (`mcp__jira-mcp__jira_get_issue`,
-  `mcp__jira-mcp__jira_search`) for browsing the backlog or fetching
-  a story (Modes 1-2, 4). The **only** write action permitted
-  anywhere in the pipeline is `jira-story-gateway` Mode 3 — creating
-  exactly one new Story issue via `mcp__jira-mcp__jira_create_issue`,
-  from a human-approved title/description/acceptance criteria draft
-  (optional Stage 0, see `story-fetcher.md`). No agent — `story-fetcher`
-  included — may call `jira_update_issue`, `jira_transition_issue`,
-  `jira_add_comment`, `jira_delete_issue` or any other `jira-mcp`
-  write tool, ever, even though the MCP server exposes those tools
-- If a stage would normally reflect a status change back to Jira
-  (e.g. "story now in development"), it must NOT do this
-  automatically — tell the human to update Jira manually if needed
-- No agent other than `story-fetcher` may be granted the `mcp__jira-mcp__*`
-  tools or attempt to reach Jira directly
-- Stage 0 (create) is optional and additive — the existing Stage 1a
-  entry points (`/deliver-story`, `/deliver-story EPMEDUAI-{{NUMBER}}`)
-  are unchanged and do not require it
-
-### 2. GitHub — Scoped Write Access
-- Only `branch-committer` may commit/push (via local `git`, not the
-  MCP server); only `pull-request-manager` may open or update a PR (via the
-  project's `github-mcp` MCP server, `.mcp.json`, backed by
-  `@modelcontextprotocol/server-github`); only `review-comment-poster` may
-  post PR comments (also via the `github-mcp` MCP server) — no agent
-  writes git history or calls `mcp__github-mcp__*` tools outside these
-  skills
-- No agent ever calls `mcp__github-mcp__merge_pull_request` or otherwise
-  merges a PR — merging is always a manual human action, confirmed
-  back to the agent in chat
-- No agent pushes directly to `main`/`GITHUB_DEFAULT_BRANCH` —
-  always via a feature branch per `pipeline-config.md` naming rules
-- Requirements/Design subagents never commit or open a PR (local
-  files only). Planner Subagent is the one exception: on APPROVE of
-  the plan, it may create the feature branch, commit the
-  already-approved requirements + plan docs, and open the one Dev PR
-  with a partial body — Developer Agent (Stage 4) reuses that same
-  branch/PR rather than opening a second one, and updates its body
-  once code exists — see `docs-coordinator.md` / `implementation-planner.md`
-
-### 3. Confluence — Two Named Pages, Scoped Space
-- Only `release-documenter` and `solution-architect` may call
-  `confluence-page-publisher`, which talks to the project's
-  `confluence-mcp` MCP server (`.mcp.json`, a separate
-  `mcp-atlassian` instance with only Confluence credentials) via
-  `mcp__confluence-mcp__confluence_search`/`confluence_get_page`/
-  `confluence_create_page`/`confluence_update_page`
-- Each may only create or update its own one named page per story,
-  in space `AISDLC` — `release-documenter`: the Batch Summary page;
-  `solution-architect`: the Design page — never call
-  `confluence_delete_page`, never touch pages outside that
-  space or that don't match the story's title format
-
-### 4. Data Integrity — Never Invent
-- Every fact in a generated document must trace back to a real
-  source: a Jira API response, a file actually read, or a human's
-  answer in chat — never fabricated
-- If information is genuinely missing, mark it `[pending]` (or ask
-  the human) — never guess or fill a gap silently
-- App schema constraint: tables are only `books`, `members`,
-  `loans` — never invent additional tables, columns, or endpoints
-
-### 5. Security
-- Never hardcode credentials, tokens, or passwords in generated
-  code or docs — always read from environment variables
-- `.env` is never read into context, written to, or committed by
-  any skill (enforced in `safe-file-writer` and `branch-committer`)
-
-### 6. Checkpoints
-- Never skip a human checkpoint silently, even on a stage marked
-  skippable in `pipeline-config.md` — skipping still requires
-  explicit human confirmation, and gets logged in
-  `docs/{{STORY_ID}}/pipeline-log.md` with a note that it was
-  skipped
-- Nothing that posts or publishes externally (PR comments,
-  Confluence page) proceeds without the human seeing the exact
-  content first and confirming
-
-### 7. Scope Discipline
-- Each stage only touches the files it owns — e.g. Design Subagent
-  never edits `impl-plan-{{STORY_ID}}.md`, Developer Agent only
-  implements what's in the approved design/plan, not extra
-  "while I'm here" changes
-- A rejected checkpoint routes back to the agent that owns the
-  rejected file — it does not restart the whole pipeline
-- On REJECT: ask what specifically is wrong, then make a targeted
-  edit to just the affected section(s) — never regenerate an
-  entire document/review from scratch on a REJECT. This keeps
-  revisions fast and makes it obvious to the human what actually
-  changed between attempts.
+The 7 numbered Pipeline Rules that every agent and skill in the
+Agentic SDLC pipeline follows live in their own file:
+[`.claude/rules/pipeline-rules.md`](.claude/rules/pipeline-rules.md).
+Claude Code loads it automatically (every file in `.claude/rules/`
+is loaded as project memory). Change a rule there, not here.
 
 ## Known Documentation Drift
 

@@ -88,7 +88,7 @@ needed here.)
 No — flows automatically to Stage 5.
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 5 (security —
+See `.claude/rules/pipeline-rules.md`, especially Rule 5 (security —
 env vars only, never hardcode secrets), Rule 4 (schema constraint),
 and Rule 7 (implement only what's in the approved plan/design, no
 unscoped extras).

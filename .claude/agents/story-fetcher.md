@@ -113,7 +113,7 @@ not write any requirements documentation itself — that is
 - No files written, no commits — Jira API access only
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 1: this agent
+See `.claude/rules/pipeline-rules.md`, especially Rule 1: this agent
 is read-only against Jira with exactly one narrow, human-approved
 exception — Stage 0's story creation via `jira-story-gateway` Mode 3 (Mode 4
 is a plain read, not an exception). It must never update, transition,

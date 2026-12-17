@@ -31,8 +31,8 @@ The server is `confluence-mcp`, so tools are named
 - `mcp__confluence-mcp__confluence_update_page` — update an existing
   page (the server bumps the version number itself)
 - **Never call** `mcp__confluence-mcp__confluence_delete_page` or any
-  other `confluence-mcp` tool — Rule 3 (AGENTS.md's Pipeline Rules
-  section) forbids deleting pages entirely. `.mcp.json` also limits
+  other `confluence-mcp` tool — Rule 3 (
+  `.claude/rules/pipeline-rules.md`) forbids deleting pages entirely. `.mcp.json` also limits
   the server to these four tools via `ENABLED_TOOLS`.
 
 ## Required Environment Variables (for context only — do not read these)

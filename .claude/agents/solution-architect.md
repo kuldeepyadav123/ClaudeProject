@@ -107,7 +107,7 @@ refused or fails, stop and say so — do not report it as published.
   subsequent APPROVE — then re-present
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 4 (app schema
+See `.claude/rules/pipeline-rules.md`, especially Rule 4 (app schema
 constraint — books/members/loans only, never invent tables), Rule 7
 (never touch `impl-plan-{{STORY_ID}}.md` — that's
 `implementation-planner`'s file), and Rule 3 (this subagent may only

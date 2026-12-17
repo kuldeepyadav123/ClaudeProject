@@ -65,7 +65,7 @@ Human reports test execution results (from `qa-test-engineer` Stage 9).
 YES — confirm output type/content before publishing.
 
 ## Rules
-See AGENTS.md's Pipeline Rules section, especially Rule 3 (Confluence
+See `.claude/rules/pipeline-rules.md`, especially Rule 3 (Confluence
 scope — this agent owns exactly one named page, the Batch Summary,
 in space AISDLC; the separate Design page belongs to
 `solution-architect` — never edit that page from here) and Rule 4
