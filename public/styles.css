@@ -1,0 +1,86 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #f4f7fb;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+input,
+select,
+button {
+  min-height: 2.25rem;
+  border: 1px solid #aeb8c7;
+  border-radius: 0.35rem;
+  padding: 0.45rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.book,
+.loan {
+  background: white;
+  border: 1px solid #dbe2ec;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.book {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.book h2,
+.book p {
+  margin: 0;
+}
+
+.loan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+button {
+  cursor: pointer;
+  background: #315df5;
+  color: white;
+  font-weight: 700;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  background: #aeb8c7;
+}
+
+@media (max-width: 640px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}
